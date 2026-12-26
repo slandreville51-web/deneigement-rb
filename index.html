@@ -1873,28 +1873,42 @@ keepScreenAwake();
 </script>
 <script>
 (function () {
-  function ajouterBoutonRetourChauffeur() {
-    let btn = document.getElementById('btnFloatRetourChauffeur');
-    if (!btn) {
-      btn = document.createElement('button');
-      btn.id = 'btnFloatRetourChauffeur';
-      btn.type = 'button';
-      btn.textContent = '🚜 Chauffeur';
-      btn.style.cssText = 'position:fixed;bottom:14px;right:12px;z-index:3000;background:#f97316;color:#fff;border:none;border-radius:999px;padding:10px 14px;font-weight:700;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.4);';
-      btn.onclick = function () {
+  function ajouterBoutonsFlottants() {
+    // 1. Bouton pour choisir / changer de chauffeur (visible PARTOUT, ordi et cell)
+    let btnDriver = document.getElementById('btnFloatChangerChauffeur');
+    if (!btnDriver) {
+      btnDriver = document.createElement('button');
+      btnDriver.id = 'btnFloatChangerChauffeur';
+      btnDriver.type = 'button';
+      btnDriver.textContent = '👤 Changer chauffeur';
+      btnDriver.style.cssText = 'position:fixed;bottom:14px;left:12px;z-index:3000;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:999px;padding:10px 14px;font-weight:700;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.4);cursor:pointer;';
+      btnDriver.onclick = function () {
+        const driverEl = document.getElementById('driverStatus');
+        if (driverEl) driverEl.click();
+      };
+      document.body.appendChild(btnDriver);
+    }
+
+    // 2. Bouton retour mode chauffeur (visible quand on est en mode admin)
+    let btnMode = document.getElementById('btnFloatRetourChauffeur');
+    if (!btnMode) {
+      btnMode = document.createElement('button');
+      btnMode.id = 'btnFloatRetourChauffeur';
+      btnMode.type = 'button';
+      btnMode.textContent = '🚜 Chauffeur';
+      btnMode.style.cssText = 'position:fixed;bottom:14px;right:12px;z-index:3000;background:#f97316;color:#fff;border:none;border-radius:999px;padding:10px 14px;font-weight:700;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.4);cursor:pointer;';
+      btnMode.onclick = function () {
         const realBtn = document.getElementById('btnDriverMode');
         if (realBtn) realBtn.click();
       };
-      document.body.appendChild(btn);
+      document.body.appendChild(btnMode);
     }
+
     const enModeChauffeur = document.body.classList.contains('driver-mode');
-    btn.style.display = enModeChauffeur ? 'none' : 'inline-flex';
+    btnMode.style.display = enModeChauffeur ? 'none' : 'inline-flex';
   }
 
-  setInterval(ajouterBoutonRetourChauffeur, 500);
-
-  // Ouvre le choix de chauffeur si tu cliques sur "Chauffeur: ..." (déjà actif sur ta page)
-  // Et sur mobile, ouvre toujours le lien dans Chrome/Safari/Opera, pas dans Messenger.
+  setInterval(ajouterBoutonsFlottants, 500);
 })();
 </script>
 </body>
