@@ -1873,15 +1873,28 @@ keepScreenAwake();
 </script>
 <script>
 (function () {
-  window.addEventListener('load', function () {
-    setTimeout(function () {
-      const driverEl = document.getElementById('driverStatus');
-      const texte = driverEl ? driverEl.textContent : '';
-      if (!texte || texte.includes('non défini')) {
-        if (driverEl) driverEl.click();
-      }
-    }, 1500);
-  });
+  function ajouterBoutonRetourChauffeur() {
+    let btn = document.getElementById('btnFloatRetourChauffeur');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'btnFloatRetourChauffeur';
+      btn.type = 'button';
+      btn.textContent = '🚜 Chauffeur';
+      btn.style.cssText = 'position:fixed;bottom:14px;right:12px;z-index:3000;background:#f97316;color:#fff;border:none;border-radius:999px;padding:10px 14px;font-weight:700;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.4);';
+      btn.onclick = function () {
+        const realBtn = document.getElementById('btnDriverMode');
+        if (realBtn) realBtn.click();
+      };
+      document.body.appendChild(btn);
+    }
+    const enModeChauffeur = document.body.classList.contains('driver-mode');
+    btn.style.display = enModeChauffeur ? 'none' : 'inline-flex';
+  }
+
+  setInterval(ajouterBoutonRetourChauffeur, 500);
+
+  // Ouvre le choix de chauffeur si tu cliques sur "Chauffeur: ..." (déjà actif sur ta page)
+  // Et sur mobile, ouvre toujours le lien dans Chrome/Safari/Opera, pas dans Messenger.
 })();
 </script>
 </body>
