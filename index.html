@@ -1846,20 +1846,38 @@ keepScreenAwake();
 (async function chargerPointsAuto() {
   try {
     const res = await fetch('./points.json?v=' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) return;
+    if (!res.ok) {
+      console.warn('points.json introuvable:', res.status);
+      return;
+    }
     const data = await res.json();
-    const liste = Array.isArray(data) ? data : (data.points || data.driveways || data.items);
-    if (!Array.isArray(liste) || liste.length === 0) return;
+    const liste = Array.isArray(data)
+      ? data
+      : (data.points || data.driveways || data.items || data.entries || data.data);
+
+    if (!Array.isArray(liste) || liste.length === 0) {
+      console.warn('points.json vide ou format non reconnu');
+      return;
+    }
 
     if (typeof window.applyImportedPoints === 'function') {
       window.applyImportedPoints(liste);
     } else if (Array.isArray(window.points)) {
       window.points.length = 0;
       window.points.push(...liste);
+    } else {
+      localStorage.setItem('ndp_points_backup', JSON.stringify(liste));
     }
+
     if (typeof render === 'function') render();
-  } catch (e) {}
+    if (typeof renderMarkers === 'function') renderMarkers();
+setTimeout(function () {
+      if (typeof render === 'function') render();
+      if (typeof renderMarkers === 'function') renderMarkers();
+    }, 800);
+  } catch (e) {
+    console.warn('Erreur chargement points.json:', e);
+  }
 })();
-</script>
-</body>
+</script></body>
 </html>
