@@ -1844,28 +1844,36 @@ keepScreenAwake();
 </script>
 <script>
 (async function chargerPointsAuto() {
-  const badge = document.createElement('div');
-  badge.style.cssText = 'position:fixed;bottom:8px;left:8px;z-index:9999;background:#111;color:#fff;padding:4px 8px;font-size:11px;border-radius:6px;opacity:0.85;';
-  badge.textContent = 'JSON: lecture...';
-  document.body.appendChild(badge);
-
   try {
     const res = await fetch('./points.json?v=' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) { badge.textContent = 'JSON: absent (' + res.status + ')'; return; }
+    if (!res.ok) return;
     const data = await res.json();
-    const liste = Array.isArray(data) ? data : (data.points || data.driveways || data.items || data.entries || data.data);
-    if (!Array.isArray(liste) || !liste.length) { badge.textContent = 'JSON: 0 point'; return; }
+    const liste = Array.isArray(data)
+      ? data
+      : (data.points || data.driveways || data.items || data.entries || data.data);
+    if (!Array.isArray(liste) || !liste.length) return;
+
+    const brut = JSON.stringify(liste);
+    let injecte = false;
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const cle = localStorage.key(i);
+      if (!cle || cle === 'ndp_points_backup') continue;
+      const val = localStorage.getItem(cle) || '';
+      if (val.includes('"id"') && (val.includes('Route') || val.includes('adresse') || val.includes('lat') || val.startsWith('['))) {
+        localStorage.setItem(cle, brut);
+        injecte = true;
+      }
+    }
+
+    if (!injecte) {
+      localStorage.setItem('ndp_points_backup', brut);
+    }
 
     if (typeof window.applyImportedPoints === 'function') window.applyImportedPoints(liste);
-    else if (Array.isArray(window.points)) { window.points.length = 0; window.points.push(...liste); }
-
-    localStorage.setItem('ndp_points_backup', JSON.stringify(liste));
     if (typeof render === 'function') render();
     if (typeof renderMarkers === 'function') renderMarkers();
-    badge.textContent = 'JSON: ' + liste.length + ' pts';
-  } catch (e) {
-    badge.textContent = 'JSON: format invalide';
-  }
+  } catch (e) {}
 })();
 </script>
 </body>
