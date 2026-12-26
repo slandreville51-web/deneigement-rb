@@ -1842,5 +1842,24 @@ keepScreenAwake();
   setInterval(forcerBoutonGravier, 500);
 })();
 </script>
+<script>
+(async function chargerPointsAuto() {
+  try {
+    const res = await fetch('./points.json?v=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    const liste = Array.isArray(data) ? data : (data.points || data.driveways || data.items);
+    if (!Array.isArray(liste) || liste.length === 0) return;
+
+    if (typeof window.applyImportedPoints === 'function') {
+      window.applyImportedPoints(liste);
+    } else if (Array.isArray(window.points)) {
+      window.points.length = 0;
+      window.points.push(...liste);
+    }
+    if (typeof render === 'function') render();
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
