@@ -1871,5 +1871,18 @@ keepScreenAwake();
   });
 })();
 </script>
+<script>
+(function () {
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      const driverEl = document.getElementById('driverStatus');
+      const texte = driverEl ? driverEl.textContent : '';
+      if (!texte || texte.includes('non défini')) {
+        if (driverEl) driverEl.click();
+      }
+    }, 1500);
+  });
+})();
+</script>
 </body>
 </html>
