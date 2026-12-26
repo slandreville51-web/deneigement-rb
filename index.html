@@ -1844,40 +1844,29 @@ keepScreenAwake();
 </script>
 <script>
 (async function chargerPointsAuto() {
+  const badge = document.createElement('div');
+  badge.style.cssText = 'position:fixed;bottom:8px;left:8px;z-index:9999;background:#111;color:#fff;padding:4px 8px;font-size:11px;border-radius:6px;opacity:0.85;';
+  badge.textContent = 'JSON: lecture...';
+  document.body.appendChild(badge);
+
   try {
     const res = await fetch('./points.json?v=' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) {
-      console.warn('points.json introuvable:', res.status);
-      return;
-    }
+    if (!res.ok) { badge.textContent = 'JSON: absent (' + res.status + ')'; return; }
     const data = await res.json();
-    const liste = Array.isArray(data)
-      ? data
-      : (data.points || data.driveways || data.items || data.entries || data.data);
+    const liste = Array.isArray(data) ? data : (data.points || data.driveways || data.items || data.entries || data.data);
+    if (!Array.isArray(liste) || !liste.length) { badge.textContent = 'JSON: 0 point'; return; }
 
-    if (!Array.isArray(liste) || liste.length === 0) {
-      console.warn('points.json vide ou format non reconnu');
-      return;
-    }
+    if (typeof window.applyImportedPoints === 'function') window.applyImportedPoints(liste);
+    else if (Array.isArray(window.points)) { window.points.length = 0; window.points.push(...liste); }
 
-    if (typeof window.applyImportedPoints === 'function') {
-      window.applyImportedPoints(liste);
-    } else if (Array.isArray(window.points)) {
-      window.points.length = 0;
-      window.points.push(...liste);
-    } else {
-      localStorage.setItem('ndp_points_backup', JSON.stringify(liste));
-    }
-
+    localStorage.setItem('ndp_points_backup', JSON.stringify(liste));
     if (typeof render === 'function') render();
     if (typeof renderMarkers === 'function') renderMarkers();
-setTimeout(function () {
-      if (typeof render === 'function') render();
-      if (typeof renderMarkers === 'function') renderMarkers();
-    }, 800);
+    badge.textContent = 'JSON: ' + liste.length + ' pts';
   } catch (e) {
-    console.warn('Erreur chargement points.json:', e);
+    badge.textContent = 'JSON: format invalide';
   }
 })();
-</script></body>
+</script>
+</body>
 </html>
