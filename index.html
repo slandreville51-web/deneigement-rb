@@ -1843,37 +1843,32 @@ keepScreenAwake();
 })();
 </script>
 <script>
-(async function chargerPointsAuto() {
-  try {
-    const res = await fetch('./points.json?v=' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) return;
-    const data = await res.json();
-    const liste = Array.isArray(data)
-      ? data
-      : (data.points || data.driveways || data.items || data.entries || data.data);
-    if (!Array.isArray(liste) || !liste.length) return;
+(function () {
+  async function autoImportPointsJson() {
+    const input = document.getElementById('importJsonInput');
+    if (!input || typeof DataTransfer === 'undefined') return;
 
-    const brut = JSON.stringify(liste);
-    let injecte = false;
+    const totalEl = document.getElementById('stTotal');
+    const nbActuel = totalEl ? parseInt(totalEl.textContent, 10) || 0 : 0;
+    if (nbActuel > 0) return;
 
-    for (let i = 0; i < localStorage.length; i++) {
-      const cle = localStorage.key(i);
-      if (!cle || cle === 'ndp_points_backup') continue;
-      const val = localStorage.getItem(cle) || '';
-      if (val.includes('"id"') && (val.includes('Route') || val.includes('adresse') || val.includes('lat') || val.startsWith('['))) {
-        localStorage.setItem(cle, brut);
-        injecte = true;
-      }
-    }
+    try {
+      const res = await fetch('./points.json?v=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const texte = await res.text();
+      if (!texte.trim().startsWith('{') && !texte.trim().startsWith('[')) return;
 
-    if (!injecte) {
-      localStorage.setItem('ndp_points_backup', brut);
-    }
+      const fichier = new File([texte], 'points.json', { type: 'application/json' });
+      const dt = new DataTransfer();
+      dt.items.add(fichier);
+      input.files = dt.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    } catch (e) {}
+  }
 
-    if (typeof window.applyImportedPoints === 'function') window.applyImportedPoints(liste);
-    if (typeof render === 'function') render();
-    if (typeof renderMarkers === 'function') renderMarkers();
-  } catch (e) {}
+  window.addEventListener('load', function () {
+    setTimeout(autoImportPointsJson, 1200);
+  });
 })();
 </script>
 </body>
