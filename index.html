@@ -1448,16 +1448,28 @@ document.getElementById('btnClearFleet').onclick = () => {
 };
 
 document.getElementById('btnMapOnly').onclick = () => {
+  if (mapOnly) {
+    const mdp = prompt('Accès réservé à l\'administration. Mot de passe :');
+    if (mdp !== 'admin') {
+      if (mdp !== null) showToast('Mot de passe incorrect.');
+      return;
+    }
+  }
   mapOnly = !mapOnly;
   localStorage.setItem(MAP_ONLY_KEY, mapOnly ? '1' : '0');
   applyMapOnlyUI();
 };
+
 document.getElementById('btnExitMapOnly').onclick = () => {
+  const mdp = prompt('Accès réservé à l\'administration. Mot de passe :');
+  if (mdp !== 'admin') {
+    if (mdp !== null) showToast('Mot de passe incorrect.');
+    return;
+  }
   mapOnly = false;
   localStorage.setItem(MAP_ONLY_KEY, '0');
   applyMapOnlyUI();
-};
-document.getElementById('btnCenterGps').onclick = () => {
+};document.getElementById('btnCenterGps').onclick = () => {
   if (lastGpsFix && lastGpsFix.lat != null && lastGpsFix.lng != null) {
     followGps = true;
     map.setView([lastGpsFix.lat, lastGpsFix.lng], Math.max(map.getZoom(), 17));
