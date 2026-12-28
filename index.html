@@ -1499,11 +1499,11 @@ const DRIVER_KEY = 'ndp_deneigement_driver_name_v1';
 const ALERTS_KEY = 'ndp_deneigement_alerts_v1';
 
 const ALERT_META = {
-  char:     { label: 'Char',     badge: 'CHAR',   color: '#dc2626' },
-  poubelle: { label: 'Poubelle', badge: 'BAC',    color: '#d97706' },
-  unpaid:   { label: 'Pas payé', badge: 'IMPAYÉ', color: '#2563eb' }
+  char:     { label: 'Char',     badge: 'CHAR',    color: '#dc2626' },
+  poubelle: { label: 'Poubelle', badge: 'BAC',     color: '#d97706' },
+  urgence:  { label: 'Urgence',  badge: 'URGENCE', color: '#facc15' },
+  unpaid:   { label: 'Pas payé', badge: 'IMPAYÉ',  color: '#2563eb' }
 };
-
 const DRIVER_COLORS = {
   sylvain: '#16a34a',
   benoit: '#dc2626',
@@ -1599,7 +1599,7 @@ function syncDoneToFirebase(id, isDone) {
   if (!dbRef) return;
   dbRef.child('doneIds').child(String(id)).set(isDone ? { by: currentDriver || 'Chauffeur', ts: Date.now() } : null);
 }
-
+ALERT_META
 function setClientAlert(id, type) {
   const key = String(id);
   const meta = ALERT_META[type];
