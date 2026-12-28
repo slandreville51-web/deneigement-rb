@@ -833,6 +833,7 @@ function buildPopupHtml(c) {
     <button type="button" onclick="setClientAlert(${c.id},'char')" style="padding:4px 7px;font-size:11px;cursor:pointer;background:#dc2626;color:#fff;border:none;border-radius:4px;font-weight:600;">🚗 Char</button>
     <button type="button" onclick="setClientAlert(${c.id},'poubelle')" style="padding:4px 7px;font-size:11px;cursor:pointer;background:#d97706;color:#fff;border:none;border-radius:4px;font-weight:600;">🗑️ Bac</button>
     <button type="button" onclick="setClientAlert(${c.id},'unpaid')" style="padding:4px 7px;font-size:11px;cursor:pointer;background:#2563eb;color:#fff;border:none;border-radius:4px;font-weight:600;">⚠️ Pas payé</button>
+    <button type="button" onclick="setClientAlert(${c.id},'urgence')" style="padding:4px 7px;font-size:11px;cursor:pointer;background:#facc15;color:#111827;border:none;border-radius:4px;font-weight:600;">🚨 Urgence</button>
     ${alertObj ? `<button type="button" onclick="clearClientAlert(${c.id})" style="padding:4px 7px;font-size:11px;cursor:pointer;background:#0284c7;color:#fff;border:none;border-radius:4px;font-weight:600;">✖ Effacer</button>` : ''}
     ${adminBtns}
   </div>
