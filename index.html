@@ -277,25 +277,26 @@ body.map-only #map { width: 100%; height: 100%; }
 }
 .auto-popup {
   position: fixed;
+  top: env(safe-area-inset-top, 0px);
   left: 50%;
-  bottom: 76px;
+  bottom: auto;
   transform: translateX(-50%);
-  z-index: 2600;
-  width: min(94vw, 420px);
+  z-index: 3500;
+  width: min(96vw, 440px);
+  max-height: 28vh;
+  overflow-y: auto;
   background: rgba(15, 23, 42, 0.98);
   border: 2px solid #facc15;
-  border-radius: 14px;
-  padding: 14px;
-  box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+  border-radius: 0 0 14px 14px;
+  padding: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
   display: none;
-}
-.auto-popup-title { font-size: 15px; font-weight: 800; color: #facc15; margin-bottom: 4px; }
+}.auto-popup-title { font-size: 15px; font-weight: 800; color: #facc15; margin-bottom: 4px; }
 .auto-popup-sub { font-size: 12px; color: #cbd5e1; margin-bottom: 10px; }
 .auto-popup-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .btn-alert-char { background: #dc2626; border-color: #991b1b; font-weight: 700; }
 .btn-alert-poubelle { background: #d97706; border-color: #92400e; font-weight: 700; }
-.btn-alert-obstacle { background: #9333ea; border-color: #6b21a8; font-weight: 700; }
-.btn-alert-travaux { background: #ea580c; border-color: #9a3412; font-weight: 700; }
+.btn-alert-urgence { background: #facc15; color: #111827; border-color: #eab308; font-weight: 700; }
 .driver-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1382,11 +1383,11 @@ function toggleGpsTracking() {
         userGpsMarker = L.marker([lat, lng], { icon: tractorIcon, zIndexOffset: 1000 })
           .bindPopup(`Position actuelle (${currentDriver || 'tracteur'})`).addTo(map);
         userGpsAccuracyCircle = L.circle([lat, lng], {
-          radius: accuracy || 15, color: '#22c55e', weight: 1.5, fillColor: '#22c55e', fillOpacity: 0.16
+          radius: accuracy || 5, color: '#22c55e', weight: 1.5, fillColor: '#22c55e', fillOpacity: 0.16
         }).addTo(map);
       } else {
         userGpsMarker.setLatLng([lat, lng]);
-        userGpsAccuracyCircle.setLatLng([lat, lng]).setRadius(accuracy || 15);
+        userGpsAccuracyCircle.setLatLng([lat, lng]).setRadius(accuracy || 5);
       }
       if (statusEl) statusEl.textContent = `GPS: ±${Math.round(accuracy || 0)} m`;
       if (followGps) map.setView([lat, lng], Math.max(map.getZoom(), 16));
@@ -1491,7 +1492,7 @@ const FIREBASE_CONFIG = {
   appId: "1:812565560975:web:15fa9d0623b14caf7dfafa"
 };
 
-const AUTO_RADIUS_METERS = 15;
+const AUTO_RADIUS_METERS = 8;
 const AUTO_DWELL_MS = 4500;
 const DRIVER_KEY = 'ndp_deneigement_driver_name_v1';
 const ALERTS_KEY = 'ndp_deneigement_alerts_v1';
@@ -1629,15 +1630,14 @@ function showAutoPopup(c, isAuto = true) {
   document.getElementById('autoPopupSub').textContent = `${c.route} · ${c.surface}${alertTxt}`;
   const actions = document.getElementById('autoPopupActions');
   actions.innerHTML = `
-    <button type="button" class="btn-card btn-validate" onclick="toggleDoneTrip(${c.id});hideAutoPopup();">✓ Fait</button>
-    <button type="button" class="btn-card btn-center" onclick="toggleDoneTrip(${c.id});hideAutoPopup();">↩ Annuler</button>
-    <button type="button" class="btn-card btn-alert-char" onclick="setClientAlert(${c.id},'char')">🚗 Char</button>
-    <button type="button" class="btn-card btn-alert-poubelle" onclick="setClientAlert(${c.id},'poubelle')">🗑️ Poubelle</button>
-    <button type="button" class="btn-card btn-alert-obstacle" onclick="setClientAlert(${c.id},'obstacle')">🚧 Obstacle</button>
-    <button type="button" class="btn-card btn-alert-travaux" onclick="setClientAlert(${c.id},'travaux')">⚠️ Travaux</button>
-    <button type="button" class="btn-card btn-alert-unpaid" onclick="setClientAlert(${c.id},'unpaid')">⚠️ Pas payé</button>
-    ${alertObj ? `<button type="button" class="btn-card btn-reactivate" style="grid-column:1 / -1;" onclick="clearClientAlert(${c.id})">Effacer l'alerte (${alertObj.label})</button>` : ''}
-  `;
+  <button type="button" class="btn-card btn-validate" onclick="toggleDoneTrip(${c.id});hideAutoPopup();">✓ Fait</button>
+  <button type="button" class="btn-card btn-center" onclick="toggleDoneTrip(${c.id});hideAutoPopup();">↩ Annuler</button>
+  <button type="button" class="btn-card btn-alert-char" onclick="setClientAlert(${c.id},'char')">🚗 Char</button>
+  <button type="button" class="btn-card btn-alert-poubelle" onclick="setClientAlert(${c.id},'poubelle')">🗑️ Poubelle</button>
+  <button type="button" class="btn-card btn-alert-urgence" onclick="setClientAlert(${c.id},'urgence')">🚨 Urgence</button>
+  <button type="button" class="btn-card btn-alert-unpaid" onclick="setClientAlert(${c.id},'unpaid')">⚠️ Pas payé</button>
+  ${alertObj ? `<button type="button" class="btn-card btn-reactivate" style="grid-column:1 / -1;" onclick="clearClientAlert(${c.id})">Effacer l'alerte (${alertObj.label})</button>` : ''}
+`;
   document.getElementById('autoPopup').style.display = 'block';
   clearTimeout(autoPopupTimer);
   autoPopupTimer = setTimeout(() => { hideAutoPopup(); }, AUTO_POPUP_MS);
@@ -1664,7 +1664,7 @@ function pushFleetPosition(pos) {
 
 function renderFleetMarkers(fleet) {
   const now = Date.now();
-  const MAX_STALE_MS = 2 * 60 * 60 * 1000;
+  const MAX_STALE_MS = 15 * 60 * 1000;
   const myKey = currentDriver ? getSafeDriverKey(currentDriver) : '';
   const keptKeys = new Set();
 
