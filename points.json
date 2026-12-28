@@ -8271,5 +8271,25 @@
     "locked": false,
     "status": "ok",
     "suspendu": "non"
+  },
+  {
+    "id": 489,
+    "is_new_client": true,
+    "is_secondary": false,
+    "parent_id": null,
+    "route": "Route A",
+    "adresse": "364 BD ANTONIO-BARRETTE",
+    "adresse_complete": "364 BD ANTONIO-BARRETTE, Notre-Dame-des-Prairies, QC",
+    "surface": "Asphalte",
+    "consignes": "Surface: Asphalte",
+    "proprietaire": "",
+    "telephone": "",
+    "paiement": "Payé",
+    "montant": "",
+    "suspendu": "non",
+    "lat": 46.04810848766627,
+    "lng": -73.42230677336477,
+    "locked": true,
+    "status": "ok"
   }
 ]
