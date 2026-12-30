@@ -343,6 +343,197 @@ body.driver-mode #btnGlobalLock {
   font-weight: 700;
   pointer-events: auto !important;
 }
+/* Fiche client plein écran blanche (Mode Chauffeur / Secours GPS) */
+.rb-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  background: rgba(15, 23, 42, 0.72);
+  display: none;
+  align-items: stretch;
+  justify-content: center;
+  overflow-y: auto;
+}
+.rb-modal-backdrop.open { display: flex; }
+.rb-modal-sheet {
+  width: 100%;
+  max-width: 540px;
+  min-height: 100dvh;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 16px 16px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+.rb-modal-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.rb-route-pill {
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.rb-close-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: #334155;
+  color: #ffffff;
+  border: none;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+.rb-title {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.08;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.5px;
+  text-transform: uppercase;
+}
+.rb-meta {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #475569;
+  font-weight: 500;
+}
+.rb-status-banner {
+  background: #fef08a;
+  color: #713f12;
+  border: 1px solid #fde047;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rb-status-banner.is-done {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: #86efac;
+}
+.rb-btn-primary-done {
+  width: 100%;
+  min-height: 58px;
+  border-radius: 14px;
+  border: none;
+  background: #eab308;
+  color: #0f172a;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.rb-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.rb-btn {
+  min-height: 56px;
+  border-radius: 14px;
+  border: none;
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 12px;
+  text-transform: uppercase;
+}
+.rb-btn-char { background: #ea580c; }
+.rb-btn-bac { background: #d97706; }
+.rb-btn-unpaid { background: #2563eb; }
+.rb-btn-urgence { background: #f59e0b; color: #0f172a; }
+.rb-btn-call { background: #475569; text-transform: none; font-size: 15px; }
+.rb-btn-reset { background: #475569; text-transform: none; font-size: 15px; }
+
+.rb-history-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.rb-history-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  background: #f1f5f9;
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.rb-history-count { font-size: 13px; color: #64748b; font-weight: 600; }
+.rb-history-list { list-style: none; margin: 0; padding: 0; }
+.rb-history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-top: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+.rb-history-title { font-size: 15px; font-weight: 800; color: #0f172a; }
+.rb-history-sub { font-size: 13px; color: #64748b; margin-top: 2px; }
+.rb-badge {
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+}
+.rb-badge-finition { background: #16a34a; }
+.rb-badge-fait { background: #2563eb; }
+.rb-badge-char { background: #ea580c; }
+.rb-badge-bac { background: #d97706; }
+.rb-badge-urgence { background: #ca8a04; color: #0f172a; }
+.rb-badge-info { background: #475569; }
+
+.rb-accordion { border-top: 1px solid #e2e8f0; padding: 10px 14px; background: #f8fafc; }
+.rb-accordion > summary {
+  list-style: none;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 14px;
+  color: #0f172a;
+  display: flex;
+  justify-content: space-between;
+}
+.rb-accordion > summary::-webkit-details-marker { display: none; }
+.rb-storm-sub { margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; }
+.rb-storm-sub > summary {
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f172a">
@@ -488,7 +679,48 @@ body.driver-mode #btnGlobalLock {
 
 <button id="btnExitMapOnly" style="display:none;position:fixed;top:12px;right:12px;z-index:1500;background:rgba(15,23,42,0.92);border:1px solid #38bdf8;color:#fff;padding:7px 11px;border-radius:8px;font-size:12px;font-weight:600;" title="Réafficher les menus et la liste">☰ Menus</button>
 <button id="btnCenterGps" style="display:none;position:fixed;bottom:24px;right:12px;z-index:1500;background:rgba(2,132,199,0.95);border:1px solid #7dd3fc;color:#fff;padding:10px 14px;border-radius:999px;font-size:13px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,0.45);" title="Recentrer la carte sur ma position GPS">📍 Centrer GPS</button>
+<div class="rb-modal-backdrop" id="rbClientModal" role="dialog" aria-modal="true" aria-labelledby="rbModalTitle">
+  <div class="rb-modal-sheet" onclick="event.stopPropagation()">
+    <div class="rb-modal-topbar">
+      <span class="rb-route-pill" id="rbModalRoute">Route A · #0</span>
+      <button type="button" class="rb-close-btn" onclick="closeClientModal()" aria-label="Fermer">✕</button>
+    </div>
 
+    <h2 class="rb-title" id="rbModalTitle">ADRESSE</h2>
+    <div class="rb-meta" id="rbModalMeta"></div>
+
+    <div class="rb-status-banner" id="rbModalStatus">⚠️ Statut actuel : En attente (GPS)</div>
+
+    <button type="button" class="rb-btn-primary-done" id="rbBtnDoneGPS">
+      ✓ MARQUER FAIT (SECOURS GPS)
+    </button>
+
+    <div class="rb-grid-2">
+      <button type="button" class="rb-btn rb-btn-char" id="rbBtnChar">🚗 CHAR DANS L'ENTRÉE</button>
+      <button type="button" class="rb-btn rb-btn-bac" id="rbBtnBac">🗑️ BAC ENCOMBRANT</button>
+      <button type="button" class="rb-btn rb-btn-unpaid" id="rbBtnUnpaid">⚠️ PAS PAYÉ</button>
+      <button type="button" class="rb-btn rb-btn-urgence" id="rbBtnUrgence">🚨 URGENCE</button>
+      <button type="button" class="rb-btn rb-btn-call" id="rbBtnCall">📞 APPELER CLIENT</button>
+      <button type="button" class="rb-btn rb-btn-reset" id="rbBtnPending">↺ REMETTRE EN ATTENTE</button>
+    </div>
+
+    <div class="rb-history-card">
+      <div class="rb-history-head">
+        <span>Historique de la tempête</span>
+        <span class="rb-history-count" id="rbHistCount">0 entrée</span>
+      </div>
+      <ul class="rb-history-list" id="rbHistCurrent"></ul>
+
+      <details class="rb-accordion" id="rbPastStorms">
+        <summary>
+          <span>Tempêtes précédentes</span>
+          <span id="rbPastCount">0</span>
+        </summary>
+        <div id="rbPastContainer"></div>
+      </details>
+    </div>
+  </div>
+</div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -1095,6 +1327,9 @@ function render() {
         L.DomEvent.stopPropagation(e);
         if (!driverMode) toggleUnlockMove(c.id);
       });
+m.on('click', () => {
+  if (driverMode) openClientModal(c.id);
+});
       m.on('dragend', e => {
         const pos = e.target.getLatLng();
         c.lat = pos.lat;
@@ -1790,6 +2025,176 @@ window.toggleGravelQuick = function toggleGravelQuick() {
   render();
   if (btn) btn.textContent = isGravel ? 'Toutes / Gravier' : 'Gravier seulement';
 };
+const STORM_STORAGE_KEY = 'ndp_deneigement_storm_history_v1';
+const ACTIVE_STORM_ID = '2026-12-29';
+const ACTIVE_STORM_LABEL = 'Bordée du 29 déc. 2026';
+let activeModalClientId = null;
+let stormHistoryMap = new Map();
+
+try {
+  const rawHist = JSON.parse(localStorage.getItem(STORM_STORAGE_KEY) || '{}');
+  Object.entries(rawHist).forEach(([k, v]) => stormHistoryMap.set(String(k), Array.isArray(v) ? v : []));
+} catch (e) {}
+
+function saveStormHistoryLocal() {
+  const obj = {};
+  stormHistoryMap.forEach((v, k) => { obj[k] = v; });
+  localStorage.setItem(STORM_STORAGE_KEY, JSON.stringify(obj));
+}
+
+function appendStormEntry(clientId, entry) {
+  const key = String(clientId);
+  const arr = stormHistoryMap.get(key) || [];
+  const item = {
+    stormId: entry.stormId || ACTIVE_STORM_ID,
+    stormLabel: entry.stormLabel || ACTIVE_STORM_LABEL,
+    title: entry.title,
+    by: entry.by || currentDriver || 'Chauffeur',
+    mode: entry.mode || 'Manuel',
+    badge: entry.badge || 'Fait',
+    badgeClass: entry.badgeClass || 'rb-badge-fait',
+    ts: entry.ts || Date.now()
+  };
+  arr.unshift(item);
+  stormHistoryMap.set(key, arr.slice(0, 60));
+  saveStormHistoryLocal();
+  if (dbRef) {
+    dbRef.child('history').child(key).set(stormHistoryMap.get(key));
+  }
+}
+
+function formatStormTime(ts) {
+  return new Date(ts || Date.now()).toLocaleString('fr-CA', {
+    month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+  });
+}
+
+function renderModalHistory(clientId) {
+  const entries = stormHistoryMap.get(String(clientId)) || [];
+  const current = entries.filter(e => (e.stormId || ACTIVE_STORM_ID) === ACTIVE_STORM_ID);
+  const past = entries.filter(e => (e.stormId || ACTIVE_STORM_ID) !== ACTIVE_STORM_ID);
+
+  document.getElementById('rbHistCount').textContent = `${current.length} entrée${current.length > 1 ? 's' : ''}`;
+  document.getElementById('rbHistCurrent').innerHTML = current.length
+    ? current.map(e => `
+        <li class="rb-history-row">
+          <div>
+            <div class="rb-history-title">${formatStormTime(e.ts)} · ${e.title}</div>
+            <div class="rb-history-sub">Par ${e.by} (${e.mode})</div>
+          </div>
+          <span class="rb-badge ${e.badgeClass || 'rb-badge-info'}">${e.badge}</span>
+        </li>
+      `).join('')
+    : '<li class="rb-history-row"><div class="rb-history-sub">Aucun passage enregistré pour cette tempête.</div></li>';
+
+  const groups = new Map();
+  past.forEach(e => {
+    const sid = e.stormId || 'archive';
+    if (!groups.has(sid)) groups.set(sid, { label: e.stormLabel || sid, items: [] });
+    groups.get(sid).items.push(e);
+  });
+
+  const pastEl = document.getElementById('rbPastStorms');
+  document.getElementById('rbPastCount').textContent = `${groups.size} bordée${groups.size > 1 ? 's' : ''}`;
+  pastEl.open = false;
+
+  document.getElementById('rbPastContainer').innerHTML = [...groups.values()].map(g => `
+    <details class="rb-storm-sub">
+      <summary><span>${g.label}</span><span>${g.items.length}</span></summary>
+      <ul class="rb-history-list">
+        ${g.items.map(e => `
+          <li class="rb-history-row">
+            <div>
+              <div class="rb-history-title">${formatStormTime(e.ts)} · ${e.title}</div>
+              <div class="rb-history-sub">Par ${e.by} (${e.mode})</div>
+            </div>
+            <span class="rb-badge ${e.badgeClass || 'rb-badge-info'}">${e.badge}</span>
+          </li>
+        `).join('')}
+      </ul>
+    </details>
+  `).join('') || '<div class="rb-history-sub" style="padding:8px 0;">Aucune tempête archivée.</div>';
+}
+
+window.openClientModal = function openClientModal(id) {
+  const c = clients.find(x => String(x.id) === String(id));
+  if (!c) return;
+  activeModalClientId = c.id;
+
+  const isDone = doneIds.has(c.id);
+  const alertObj = alertsMap.get(String(c.id));
+  const distTxt = (lastGpsFix && c.lat != null && c.lng != null)
+    ? `Distance GPS: ${Math.round(haversineMeters(lastGpsFix.lat, lastGpsFix.lng, c.lat, c.lng))} m · `
+    : '';
+  const gpsTxt = (c.lat != null && c.lng != null) ? `GPS: ${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}` : 'GPS: non défini';
+
+  document.getElementById('rbModalRoute').textContent = `${c.route || 'Route A'} · #${c.id}`;
+  document.getElementById('rbModalTitle').textContent = c.adresse || 'CLIENT';
+  document.getElementById('rbModalMeta').innerHTML =
+    `${c.route || 'Route A'} · ${c.surface || 'Asphalte'} · Surface: ${c.surface || 'Asphalte'}<br/>` +
+    `${distTxt}${gpsTxt}<br/>` +
+    `🚜 ${driverMode ? 'Mode chauffeur' : 'Mode admin'}`;
+
+  const statusEl = document.getElementById('rbModalStatus');
+  statusEl.className = 'rb-status-banner' + (isDone ? ' is-done' : '');
+  statusEl.textContent = alertObj
+    ? `⚠️ Statut actuel : Alerte ${alertObj.label} (${alertObj.by || 'Chauffeur'})`
+    : (isDone ? '✓ Statut actuel : Fait' : '⚠️ Statut actuel : En attente (GPS)');
+
+  const phone = String(c.telephone || c.phone || '').replace(/[^\d+]/g, '');
+  const callBtn = document.getElementById('rbBtnCall');
+  callBtn.onclick = () => {
+    if (!phone) { showToast('Aucun numéro de téléphone sur cette fiche.'); return; }
+    window.location.href = `tel:${phone}`;
+  };
+
+  document.getElementById('rbBtnDoneGPS').onclick = () => {
+    if (!doneIds.has(c.id)) toggleDoneTrip(c.id);
+    appendStormEntry(c.id, { title: 'Finition (Secours GPS)', mode: 'Manuel', badge: 'Finition', badgeClass: 'rb-badge-finition' });
+    openClientModal(c.id);
+  };
+
+  document.getElementById('rbBtnChar').onclick = () => {
+    setClientAlert(c.id, 'char');
+    appendStormEntry(c.id, { title: 'Alerte : Char', mode: 'Manuel', badge: 'Char', badgeClass: 'rb-badge-char' });
+    openClientModal(c.id);
+  };
+
+  document.getElementById('rbBtnBac').onclick = () => {
+    setClientAlert(c.id, 'poubelle');
+    appendStormEntry(c.id, { title: 'Alerte : Bac', mode: 'Manuel', badge: 'Bac', badgeClass: 'rb-badge-bac' });
+    openClientModal(c.id);
+  };
+
+  document.getElementById('rbBtnUnpaid').onclick = () => {
+    setClientAlert(c.id, 'unpaid');
+    appendStormEntry(c.id, { title: 'Alerte : Pas payé', mode: 'Manuel', badge: 'Impayé', badgeClass: 'rb-badge-fait' });
+    openClientModal(c.id);
+  };
+
+  document.getElementById('rbBtnUrgence').onclick = () => {
+    setClientAlert(c.id, 'urgence');
+    appendStormEntry(c.id, { title: 'Alerte : Urgence', mode: 'Manuel', badge: 'Urgence', badgeClass: 'rb-badge-urgence' });
+    openClientModal(c.id);
+  };
+
+  document.getElementById('rbBtnPending').onclick = () => {
+    if (doneIds.has(c.id)) toggleDoneTrip(c.id);
+    if (alertsMap.has(String(c.id))) clearClientAlert(c.id);
+    appendStormEntry(c.id, { title: 'Remis en attente', mode: 'Manuel', badge: 'Attente', badgeClass: 'rb-badge-info' });
+    openClientModal(c.id);
+  };
+
+  renderModalHistory(c.id);
+  document.getElementById('rbClientModal').classList.add('open');
+};
+
+window.closeClientModal = function closeClientModal() {
+  activeModalClientId = null;
+  document.getElementById('rbClientModal').classList.remove('open');
+};
+
+document.getElementById('rbClientModal').addEventListener('click', closeClientModal);
 </script>
 <script>
 if ('serviceWorker' in navigator) {
