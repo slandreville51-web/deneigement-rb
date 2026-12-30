@@ -2150,15 +2150,18 @@ window.openClientModal = function openClientModal(id) {
 
   document.getElementById('rbModalRoute').textContent = `${c.route || 'Route A'} · #${c.id}`;
   document.getElementById('rbModalTitle').textContent = c.adresse || 'CLIENT';
-  document.getElementById('rbModalMeta').innerHTML =
-const url = `./historique.html?id=${encodeURIComponent(c.id)}&adresse=${encodeURIComponent(c.adresse || '')}&route=${encodeURIComponent(c.route || '')}`;
-document.getElementById('rbBtnSeasonHistory').onclick = () => {
-  const url = `./historique.html?id=${encodeURIComponent(c.id)}&adresse=${encodeURIComponent(c.adresse || '')}&route=${encodeURIComponent(c.route || '')}`;
-  window.open(url, '_blank', 'noopener');
-};
+document.getElementById('rbModalMeta').innerHTML =
     `${c.route || 'Route A'} · ${c.surface || 'Asphalte'} · Surface: ${c.surface || 'Asphalte'}<br/>` +
     `${distTxt}${gpsTxt}<br/>` +
     `🚜 ${driverMode ? 'Mode chauffeur' : 'Mode admin'}`;
+
+  const seasonBtn = document.getElementById('rbBtnSeasonHistory');
+  if (seasonBtn) {
+    seasonBtn.onclick = () => {
+      const url = `./historique.html?id=${encodeURIComponent(c.id)}&adresse=${encodeURIComponent(c.adresse || '')}&route=${encodeURIComponent(c.route || '')}`;
+      window.open(url, '_blank', 'noopener');
+    };
+  }
 
   const statusEl = document.getElementById('rbModalStatus');
   statusEl.className = 'rb-status-banner' + (isDone ? ' is-done' : '');
