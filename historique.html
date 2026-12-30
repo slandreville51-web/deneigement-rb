@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Historique saison — R.B. Déneigement</title>
+<style>
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+  h1 { margin: 0; font-size: 22px; }
+  .sub { color: #94a3b8; font-size: 13px; margin-top: 2px; }
+  .btn { background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 8px 12px; font-weight: 700; cursor: pointer; text-decoration: none; }
+  .filters { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  select { background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 8px 10px; font-size: 14px; }
+  .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .row { background: #ffffff; color: #0f172a; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .title { font-weight: 800; font-size: 15px; }
+  .meta { color: #475569; font-size: 13px; margin-top: 2px; }
+  .badge { background: #2563eb; color: #fff; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1 id="clientTitle">Historique client</h1>
+      <div class="sub" id="clientSub">Chargement...</div>
+    </div>
+    <a class="btn" href="./index.html">← Carte</a>
+  </div>
+  <div class="filters">
+    <select id="stormFilter"><option value="ALL">Toutes les tempêtes</option></select>
+    <select id="typeFilter">
+      <option value="ALL">Toutes les actions</option>
+      <option value="Fait">Fait / Finition</option>
+      <option value="Char">Char</option>
+      <option value="Bac">Bac</option>
+      <option value="Impayé">Pas payé</option>
+      <option value="Urgence">Urgence</option>
+    </select>
+  </div>
+  <ul class="list" id="historyList"></ul>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBRJq-5kCO2wZHEwADpTuy8Q3XADuQSA2g",
+  authDomain: "rb-deneigement-ndp.firebaseapp.com",
+  databaseURL: "https://rb-deneigement-ndp-default-rtdb.firebaseio.com",
+  projectId: "rb-deneigement-ndp",
+  storageBucket: "rb-deneigement-ndp.firebasestorage.app",
+  messagingSenderId: "812565560975",
+  appId: "1:812565560975:web:15fa9d0623b14caf7dfafa"
+};
+
+const params = new URLSearchParams(location.search);
+const clientId = params.get('id') || '';
+const adresse = params.get('adresse') || `Client #${clientId}`;
+const route = params.get('route') || '';
+
+document.getElementById('clientTitle').textContent = adresse;
+document.getElementById('clientSub').textContent = `${route ? route + ' · ' : ''}ID #${clientId}`;
+
+let allEntries = [];
+
+function renderList() {
+  const sf = document.getElementById('stormFilter').value;
+  const tf = document.getElementById('typeFilter').value;
+  const filtered = allEntries.filter(e => {
+    if (sf !== 'ALL' && (e.stormLabel || e.stormId || 'Saison') !== sf) return false;
+    if (tf !== 'ALL' && !String(e.badge || e.title || '').toLowerCase().includes(tf.toLowerCase())) return false;
+    return true;
+  });
+
+  const ul = document.getElementById('historyList');
+  if (!filtered.length) {
+    ul.innerHTML = '<li class="row"><div class="meta">Aucune entrée enregistrée pour ce filtre.</div></li>';
+    return;
+  }
+  ul.innerHTML = filtered.map(e => {
+    const dt = new Date(e.ts || Date.now()).toLocaleString('fr-CA', {
+      year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+    });
+    return `<li class="row">
+      <div>
+        <div class="title">${dt} · ${e.title || 'Action'}</div>
+        <div class="meta">${e.stormLabel || e.stormId || 'Bordée'} · Par ${e.by || 'Chauffeur'} (${e.mode || 'GPS/Manuel'})</div>
+      </div>
+      <span class="badge">${e.badge || 'Info'}</span>
+    </li>`;
+  }).join('');
+}
+
+function populateStorms() {
+  const sel = document.getElementById('stormFilter');
+  const storms = [...new Set(allEntries.map(e => e.stormLabel || e.stormId || 'Bordée'))];
+  sel.innerHTML = '<option value="ALL">Toutes les tempêtes</option>' +
+    storms.map(s => `<option value="${s.replace(/"/g, '&quot;')}">${s}</option>`).join('');
+}
+
+function loadLocalFallback() {
+  try {
+    const local = JSON.parse(localStorage.getItem('ndp_deneigement_storm_history_v1') || '{}');
+    const arr = local[String(clientId)];
+    if (Array.isArray(arr)) {
+      allEntries = arr.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      populateStorms();
+      renderList();
+    }
+  } catch (e) {}
+}
+
+document.getElementById('stormFilter').onchange = renderList;
+document.getElementById('typeFilter').onchange = renderList;
+
+loadLocalFallback();
+try {
+  if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+  firebase.database().ref(`ndp_2026_27/history/${clientId}`).on('value', snap => {
+    const val = snap.val();
+    if (!val) return;
+    const arr = Array.isArray(val) ? val : Object.values(val);
+    allEntries = arr.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    populateStorms();
+    renderList();
+  });
+} catch (e) {}
+</script>
+</body>
+</html>

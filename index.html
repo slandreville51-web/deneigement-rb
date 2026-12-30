@@ -469,6 +469,9 @@ body.driver-mode #btnGlobalLock {
 .rb-btn-call { background: #475569; text-transform: none; font-size: 15px; }
 .rb-btn-reset { background: #475569; text-transform: none; font-size: 15px; }
 
+<button type="button" class="rb-btn rb-btn-call" style="grid-column: 1 / -1;" id="rbBtnSeasonHistory">
+  📜 HISTORIQUE SAISON (PAGE COMPLÈTE)
+</button>
 .rb-history-card {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
@@ -2032,9 +2035,20 @@ window.toggleGravelQuick = function toggleGravelQuick() {
   if (btn) btn.textContent = isGravel ? 'Toutes / Gravier' : 'Gravier seulement';
 };
 const STORM_STORAGE_KEY = 'ndp_deneigement_storm_history_v1';
-const ACTIVE_STORM_ID = '2026-12-29';
-const ACTIVE_STORM_LABEL = 'Bordée du 29 déc. 2026';
-let activeModalClientId = null;
+function getTodayStormId() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `storm_${y}_${m}_${day}`;
+}
+
+function getTodayStormLabel() {
+  return `Bordée du ${new Date().toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+}
+
+let ACTIVE_STORM_ID = getTodayStormId();
+let ACTIVE_STORM_LABEL = getTodayStormLabel();let activeModalClientId = null;
 let stormHistoryMap = new Map();
 
 try {
@@ -2137,6 +2151,11 @@ window.openClientModal = function openClientModal(id) {
   document.getElementById('rbModalRoute').textContent = `${c.route || 'Route A'} · #${c.id}`;
   document.getElementById('rbModalTitle').textContent = c.adresse || 'CLIENT';
   document.getElementById('rbModalMeta').innerHTML =
+const url = `./historique.html?id=${encodeURIComponent(c.id)}&adresse=${encodeURIComponent(c.adresse || '')}&route=${encodeURIComponent(c.route || '')}`;
+document.getElementById('rbBtnSeasonHistory').onclick = () => {
+  const url = `./historique.html?id=${encodeURIComponent(c.id)}&adresse=${encodeURIComponent(c.adresse || '')}&route=${encodeURIComponent(c.route || '')}`;
+  window.open(url, '_blank', 'noopener');
+};
     `${c.route || 'Route A'} · ${c.surface || 'Asphalte'} · Surface: ${c.surface || 'Asphalte'}<br/>` +
     `${distTxt}${gpsTxt}<br/>` +
     `🚜 ${driverMode ? 'Mode chauffeur' : 'Mode admin'}`;
