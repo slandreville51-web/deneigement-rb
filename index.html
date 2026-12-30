@@ -1330,6 +1330,12 @@ function render() {
 m.on('click', () => {
   if (driverMode) openClientModal(c.id);
 });
+m.on('click', (e) => {
+  if (driverMode) {
+    m.closePopup();
+    openClientModal(c.id);
+  }
+});
       m.on('dragend', e => {
         const pos = e.target.getLatLng();
         c.lat = pos.lat;
@@ -2148,42 +2154,33 @@ window.openClientModal = function openClientModal(id) {
     window.location.href = `tel:${phone}`;
   };
 
-  document.getElementById('rbBtnDoneGPS').onclick = () => {
-    if (!doneIds.has(c.id)) toggleDoneTrip(c.id);
-    appendStormEntry(c.id, { title: 'Finition (Secours GPS)', mode: 'Manuel', badge: 'Finition', badgeClass: 'rb-badge-finition' });
-    openClientModal(c.id);
+  const bindAlertModal = (btnId, type, title, badge, badgeClass) => {
+  const el = document.getElementById(btnId);
+  if (!el) return;
+  el.onclick = () => {
+    setClientAlert(c.id, type);
+    appendStormEntry(c.id, { title, mode: 'Manuel', badge, badgeClass });
+    closeClientModal();
   };
+};
 
-  document.getElementById('rbBtnChar').onclick = () => {
-    setClientAlert(c.id, 'char');
-    appendStormEntry(c.id, { title: 'Alerte : Char', mode: 'Manuel', badge: 'Char', badgeClass: 'rb-badge-char' });
-    openClientModal(c.id);
-  };
+bindAlertModal('rbBtnChar', 'char', 'Alerte : Char', 'Char', 'rb-badge-char');
+bindAlertModal('rbBtnBac', 'poubelle', 'Alerte : Bac', 'Bac', 'rb-badge-bac');
+bindAlertModal('rbBtnUnpaid', 'unpaid', 'Alerte : Pas payé', 'Impayé', 'rb-badge-fait');
+bindAlertModal('rbBtnUrgence', 'urgence', 'Alerte : Urgence', 'Urgence', 'rb-badge-urgence');
 
-  document.getElementById('rbBtnBac').onclick = () => {
-    setClientAlert(c.id, 'poubelle');
-    appendStormEntry(c.id, { title: 'Alerte : Bac', mode: 'Manuel', badge: 'Bac', badgeClass: 'rb-badge-bac' });
-    openClientModal(c.id);
-  };
+document.getElementById('rbBtnDoneGPS').onclick = () => {
+  if (!doneIds.has(c.id)) toggleDoneTrip(c.id);
+  appendStormEntry(c.id, { title: 'Finition (Secours GPS)', mode: 'Manuel', badge: 'Finition', badgeClass: 'rb-badge-finition' });
+  closeClientModal();
+};
 
-  document.getElementById('rbBtnUnpaid').onclick = () => {
-    setClientAlert(c.id, 'unpaid');
-    appendStormEntry(c.id, { title: 'Alerte : Pas payé', mode: 'Manuel', badge: 'Impayé', badgeClass: 'rb-badge-fait' });
-    openClientModal(c.id);
-  };
-
-  document.getElementById('rbBtnUrgence').onclick = () => {
-    setClientAlert(c.id, 'urgence');
-    appendStormEntry(c.id, { title: 'Alerte : Urgence', mode: 'Manuel', badge: 'Urgence', badgeClass: 'rb-badge-urgence' });
-    openClientModal(c.id);
-  };
-
-  document.getElementById('rbBtnPending').onclick = () => {
-    if (doneIds.has(c.id)) toggleDoneTrip(c.id);
-    if (alertsMap.has(String(c.id))) clearClientAlert(c.id);
-    appendStormEntry(c.id, { title: 'Remis en attente', mode: 'Manuel', badge: 'Attente', badgeClass: 'rb-badge-info' });
-    openClientModal(c.id);
-  };
+document.getElementById('rbBtnPending').onclick = () => {
+  if (doneIds.has(c.id)) toggleDoneTrip(c.id);
+  if (alertsMap.has(String(c.id))) clearClientAlert(c.id);
+  appendStormEntry(c.id, { title: 'Remis en attente', mode: 'Manuel', badge: 'Attente', badgeClass: 'rb-badge-info' });
+  closeClientModal();
+};
 
   renderModalHistory(c.id);
   document.getElementById('rbClientModal').classList.add('open');
