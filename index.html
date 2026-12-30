@@ -588,7 +588,40 @@ let userGpsMarker = null;
 let userGpsAccuracyCircle = null;
 let followGps = false;
 let lastGpsFix = null;
+function mergePointsWithFirebase(jsonPoints = [], firebasePointsMap = {}) {
+  const merged = [];
 
+  for (const base of jsonPoints) {
+    const id = String(base.id);
+    const fb = firebasePointsMap[id] || null;
+
+    // Par défaut, on garde toujours les coordonnées de points.json
+    let lat = base.lat;
+    let lng = base.lng;
+
+    // Optionnel : ne garder la position Firebase QUE si elle est plus récente
+    // qu'un déplacement fait dans points.json (ex. champ coordsUpdatedAt)
+    const jsonCoordTs = Number(base.coordsUpdatedAt || 0);
+    const fbCoordTs = Number(fb?.coordsUpdatedAt || 0);
+    if (fb && typeof fb.lat === 'number' && typeof fb.lng === 'number' && fbCoordTs > jsonCoordTs) {
+      lat = fb.lat;
+      lng = fb.lng;
+    }
+
+    merged.push({
+      ...base,
+      lat,
+      lng,
+      status: fb?.status ?? base.status ?? 'pending',
+      history: Array.isArray(fb?.history) ? fb.history : (base.history || []),
+      snoozeUntil: fb?.snoozeUntil ?? 0,
+      lastDriver: fb?.lastDriver ?? null,
+      lastUpdated: fb?.lastUpdated ?? 0
+    });
+  }
+
+  return merged;
+}
 function loadData() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -1599,7 +1632,6 @@ function syncDoneToFirebase(id, isDone) {
   if (!dbRef) return;
   dbRef.child('doneIds').child(String(id)).set(isDone ? { by: currentDriver || 'Chauffeur', ts: Date.now() } : null);
 }
-ALERT_META
 function setClientAlert(id, type) {
   const key = String(id);
   const meta = ALERT_META[type];
@@ -1858,29 +1890,27 @@ keepScreenAwake();
 <script>
 (function () {
   async function autoImportPointsJson() {
-    const input = document.getElementById('importJsonInput');
-    if (!input || typeof DataTransfer === 'undefined') return;
-
-    const totalEl = document.getElementById('stTotal');
-    const nbActuel = totalEl ? parseInt(totalEl.textContent, 10) || 0 : 0;
-    if (nbActuel > 0) return;
-
     try {
       const res = await fetch('./points.json?v=' + Date.now(), { cache: 'no-store' });
       if (!res.ok) return;
-      const texte = await res.text();
-      if (!texte.trim().startsWith('{') && !texte.trim().startsWith('[')) return;
+      const parsed = await res.json();
+      const list = Array.isArray(parsed) ? parsed
+        : Array.isArray(parsed?.__clients) ? parsed.__clients
+        : Array.isArray(parsed?.clients) ? parsed.clients
+        : Array.isArray(parsed?.data) ? parsed.data : null;
 
-      const fichier = new File([texte], 'points.json', { type: 'application/json' });
-      const dt = new DataTransfer();
-      dt.items.add(fichier);
-      input.files = dt.files;
-      input.dispatchEvent(new Event('change', { bubbles: true }));
+      if (!list || !list.length) return;
+
+      // Met à jour la liste directement avec points.json (nouvelle adresse + nouvelles positions)
+      clients = normalizeClients(list);
+      saveData();
+      render();
+      showToast(`Points synchronisés : ${clients.length} adresses`, 2500);
     } catch (e) {}
   }
 
   window.addEventListener('load', function () {
-    setTimeout(autoImportPointsJson, 1200);
+    setTimeout(autoImportPointsJson, 800);
   });
 })();
 </script>
