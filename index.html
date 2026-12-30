@@ -975,7 +975,7 @@ map.on('dragstart', () => { followGps = false; });
 const markersLayer = L.layerGroup().addTo(map);
 
 function makeTractorIcon(color) {
-  const svg = `<svg viewBox="0 0 64 44" width="38" height="28" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 1.5px 2px rgba(0,0,0,0.9));overflow:visible;">
+  const svg = `<svg viewBox="0 0 64 44" width="52" height="38" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 1.5px 2px rgba(0,0,0,0.9));overflow:visible;">
 <path d="M26 7 H46 L50 20 H26 Z" fill="${color}" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
 <rect x="30" y="10" width="12" height="7" rx="1.5" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
 <path d="M8 22 H26 V32 H8 Z" fill="${color}" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
@@ -986,7 +986,7 @@ function makeTractorIcon(color) {
 <circle cx="15" cy="34" r="6.5" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
 <circle cx="15" cy="34" r="2.5" fill="${color}" stroke="#0f172a" stroke-width="1.2"/>
 </svg>`;
-  return L.divIcon({ className: '', html: svg, iconSize: [38, 28], iconAnchor: [19, 24] });
+  return L.divIcon({ className: '', html: svg, iconSize: [52, 38], iconAnchor: [26, 33] });
 }
 
 function makeAlertIcon(alertObj) {
@@ -1003,30 +1003,29 @@ function makeIcon(color, locked, suspended, isMoving, isDone) {
   if (isMoving) {
     return L.divIcon({
       className: '',
-      html: `<div class="marker-moving" style="width:16px;height:16px;border-radius:50%;background:${color};border:3px solid #f97316;box-shadow:0 2px 6px rgba(0,0,0,0.8);"></div>`,
-      iconSize: [16, 16],
-      iconAnchor: [8, 8]
+      html: `<div class="marker-moving" style="width:26px;height:26px;border-radius:50%;background:${color};border:3.5px solid #f97316;box-shadow:0 2px 6px rgba(0,0,0,0.85);"></div>`,
+      iconSize: [26, 26],
+      iconAnchor: [13, 13]
     });
   }
   if (isDone) {
     return L.divIcon({
       className: '',
-      html: `<div style="width:18px;height:18px;border-radius:50%;background:#ffff00;border:2.5px solid #0f172a;box-shadow:0 0 10px rgba(255,255,0,0.95), 0 1px 4px rgba(0,0,0,0.8);"></div>`,
-      iconSize: [18, 18],
-      iconAnchor: [9, 9]
+      html: `<div style="width:28px;height:28px;border-radius:50%;background:#ffff00;border:3px solid #0f172a;box-shadow:0 0 12px rgba(255,255,0,0.95), 0 1px 4px rgba(0,0,0,0.85);"></div>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
     });
   }
   const ring = suspended
-    ? 'border:2px dashed #f59e0b;opacity:0.75;'
-    : (locked ? 'border:2px solid #facc15;' : 'border:2px solid #ffffff;');
+    ? 'border:3px dashed #f59e0b;opacity:0.75;'
+    : (locked ? 'border:3px solid #facc15;' : 'border:2.5px solid #ffffff;');
   return L.divIcon({
     className: '',
-    html: `<div style="width:14px;height:14px;border-radius:50%;background:${color};${ring}box-shadow:0 1px 4px rgba(0,0,0,0.6);"></div>`,
-    iconSize: [14, 14],
-    iconAnchor: [7, 7]
+    html: `<div style="width:24px;height:24px;border-radius:50%;background:${color};${ring}box-shadow:0 1px 5px rgba(0,0,0,0.75);"></div>`,
+    iconSize: [24, 24],
+    iconAnchor: [12, 12]
   });
 }
-
 function saveDoneIds() {
   localStorage.setItem(DONE_LIST_KEY, JSON.stringify(Array.from(doneIds)));
 }
@@ -2064,11 +2063,29 @@ function saveStormHistoryLocal() {
 
 function appendStormEntry(clientId, entry) {
   const key = String(clientId);
+  const isFinish = Boolean(entry.isFinish || /finition/i.test(entry.title || '') || /finition/i.test(entry.badge || ''));
+  const stormId = entry.stormId || ACTIVE_STORM_ID;
+
+  // Vérifie le verrou de 30 min (sauf pour la finition)
+  if (typeof prepareHistoryPass === 'function') {
+    const passInfo = prepareHistoryPass(key, isFinish);
+    if (!passInfo) {
+      return null; // bloqué dans les 30 min après le dernier passage enregistré
+    }
+    entry = Object.assign({}, entry, {
+      title: entry.title || passInfo.label,
+      passNumber: passInfo.passNumber,
+      passLabel: passInfo.label
+    });
+  }
+
   const arr = stormHistoryMap.get(key) || [];
   const item = {
-    stormId: entry.stormId || ACTIVE_STORM_ID,
+    stormId,
     stormLabel: entry.stormLabel || ACTIVE_STORM_LABEL,
     title: entry.title,
+    passNumber: entry.passNumber ?? null,
+    passLabel: entry.passLabel || entry.title || '',
     by: entry.by || currentDriver || 'Chauffeur',
     mode: entry.mode || 'Manuel',
     badge: entry.badge || 'Fait',
@@ -2081,8 +2098,8 @@ function appendStormEntry(clientId, entry) {
   if (dbRef) {
     dbRef.child('history').child(key).set(stormHistoryMap.get(key));
   }
+  return item;
 }
-
 function formatStormTime(ts) {
   return new Date(ts || Date.now()).toLocaleString('fr-CA', {
     month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
@@ -2134,6 +2151,71 @@ function renderModalHistory(clientId) {
       </ul>
     </details>
   `).join('') || '<div class="rb-history-sub" style="padding:8px 0;">Aucune tempête archivée.</div>';
+}
+const PASS_COOLDOWN_MS = 30 * 60 * 1000;
+const PASS_STATE_KEY = 'ndp_pass_state_v1';
+
+function loadPassState() {
+  try {
+    const raw = localStorage.getItem(PASS_STATE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function savePassState(state) {
+  try {
+    localStorage.setItem(PASS_STATE_KEY, JSON.stringify(state));
+  } catch (_) {}
+}
+
+function formatPassLabel(count, isFinish = false) {
+  if (isFinish) return 'finition';
+  if (count === 1) return '1er passage';
+  return `${count}e passage`;
+}
+
+function prepareHistoryPass(clientId, isFinish = false) {
+  const key = String(clientId);
+  const now = Date.now();
+  const state = loadPassState();
+  const current = state[key] || { count: 0, blockUntil: 0, finished: false };
+
+  if (!isFinish && now < Number(current.blockUntil || 0)) {
+    return null;
+  }
+
+  const nextCount = isFinish ? current.count : (current.count || 0) + 1;
+  state[key] = {
+    count: nextCount,
+    blockUntil: now + PASS_COOLDOWN_MS,
+    finished: Boolean(isFinish)
+  };
+  savePassState(state);
+
+  return {
+    passNumber: nextCount,
+    label: formatPassLabel(nextCount, isFinish)
+  };
+}
+
+function resetClientPassLock(clientId) {
+  const key = String(clientId);
+  const state = loadPassState();
+  if (!state[key]) return;
+  state[key].blockUntil = 0;
+  state[key].finished = false;
+  savePassState(state);
+}
+
+function resetAllPassLocks() {
+  const state = loadPassState();
+  Object.keys(state).forEach(key => {
+    state[key].blockUntil = 0;
+    state[key].finished = false;
+  });
+  savePassState(state);
 }
 
 window.openClientModal = function openClientModal(id) {
