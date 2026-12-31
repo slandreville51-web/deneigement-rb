@@ -6,6 +6,8 @@
 <title>Carte Déneigement NDP 2026-27 — 5 Tracteurs Temps Réel</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0f172a" />
+<link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/driver-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/driver-apple-180.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
 :root {
@@ -20,6 +22,18 @@
   --warn: #f59e0b;
   --err: #b91c1c;
   --border: #475569;
+}
+.btn-historique {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: #C81046;
+  color: #FFFFFF;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 *, *::before, *::after { box-sizing: border-box; }
 body {
@@ -570,7 +584,8 @@ body.driver-mode #btnGlobalLock {
     <button id="btnAddClient" title="Ajouter un nouveau client hors liste et le placer directement sur la carte.">➕ Nouveau client</button>
     <button id="btnGlobalLock" type="button" onclick="toggleGlobalLock()" style="background:#334155;color:#fff;font-weight:600;height:28px;padding:5px 9px;font-size:12px;">🔓 Déverrouiller tout</button>
     <button id="btnGravelQuick" class="gravel-quick-btn" type="button" onclick="toggleGravelQuick()">Toutes / Gravier</button>
-  </div>
+  <a href="./historique.html" id="btnHistorique" class="btn-historique" aria-label="Ouvrir l'historique par adresse">Historique</a>
+</div>
 </header>
 
 <div class="main">
@@ -2062,41 +2077,51 @@ function saveStormHistoryLocal() {
 }
 
 function appendStormEntry(clientId, entry) {
+  if (clientId === undefined || clientId === null || clientId === '' || !entry) {
+    return null;
+  }
   const key = String(clientId);
-  const isFinish = Boolean(entry.isFinish || /finition/i.test(entry.title || '') || /finition/i.test(entry.badge || ''));
+  const isFinish = Boolean(
+    entry.isFinish ||
+    /finition/i.test(entry.title || '') ||
+    /finition/i.test(entry.badge || '')
+  );
   const stormId = entry.stormId || ACTIVE_STORM_ID;
 
-  // Vérifie le verrou de 30 min (sauf pour la finition)
+  let passInfo = null;
   if (typeof prepareHistoryPass === 'function') {
-    const passInfo = prepareHistoryPass(key, isFinish);
+    passInfo = prepareHistoryPass(key, isFinish);
     if (!passInfo) {
-      return null; // bloqué dans les 30 min après le dernier passage enregistré
+      return null;
     }
-    entry = Object.assign({}, entry, {
-      title: entry.title || passInfo.label,
-      passNumber: passInfo.passNumber,
-      passLabel: passInfo.label
-    });
   }
 
-  const arr = stormHistoryMap.get(key) || [];
+  const title = entry.title || (passInfo && passInfo.label) || 'Passage';
+  const passNumber = passInfo ? passInfo.passNumber : (entry.passNumber ?? null);
+  const passLabel = (passInfo && passInfo.label) || entry.passLabel || title;
+
+  const arr = (stormHistoryMap.get(key) || []).slice();
   const item = {
     stormId,
     stormLabel: entry.stormLabel || ACTIVE_STORM_LABEL,
-    title: entry.title,
-    passNumber: entry.passNumber ?? null,
-    passLabel: entry.passLabel || entry.title || '',
+    title,
+    passNumber,
+    passLabel,
     by: entry.by || currentDriver || 'Chauffeur',
     mode: entry.mode || 'Manuel',
     badge: entry.badge || 'Fait',
     badgeClass: entry.badgeClass || 'rb-badge-fait',
     ts: entry.ts || Date.now()
   };
-  arr.unshift(item);
-  stormHistoryMap.set(key, arr.slice(0, 60));
+
+  const nextArr = [item, ...arr].slice(0, 500);
+  stormHistoryMap.set(key, nextArr);
   saveStormHistoryLocal();
+
   if (dbRef) {
-    dbRef.child('history').child(key).set(stormHistoryMap.get(key));
+    dbRef.child('history').child(key).set(nextArr, (err) => {
+      if (err) console.warn('Firebase history set error:', key, err);
+    });
   }
   return item;
 }

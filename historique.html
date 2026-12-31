@@ -18,6 +18,13 @@
   .title { font-weight: 800; font-size: 15px; }
   .meta { color: #475569; font-size: 13px; margin-top: 2px; }
   .badge { background: #2563eb; color: #fff; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.search-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; position: relative; }
+.search-input, .date-input { background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 8px 10px; font-size: 14px; }
+.search-input { flex: 1; min-width: 220px; }
+.suggestions-box { position: absolute; top: 42px; left: 0; right: 0; background: #0f172a; border: 1px solid #475569; border-radius: 8px; max-height: 220px; overflow-y: auto; z-index: 30; display: none; }
+.suggestions-box button { width: 100%; text-align: left; background: none; border: 0; color: #f8fafc; padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #1e293b; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.export-alert { font-size: 13px; color: #fca5a5; margin: -4px 0 10px; min-height: 18px; }
 </style>
 </head>
 <body>
@@ -29,6 +36,14 @@
     </div>
     <a class="btn" href="./index.html">← Carte</a>
   </div>
+<div class="search-row">
+  <input id="addrSearch" class="search-input" type="text" placeholder="Adresse (ex. 30 ou 30 t)..." autocomplete="off">
+  <input id="dateFilter" class="date-input" type="date" aria-label="Filtrer par date">
+  <button id="btnExportAddr" class="btn" type="button">CSV adresse</button>
+  <button id="btnExportAll" class="btn" type="button">CSV tout</button>
+  <div id="addrSuggestions" class="suggestions-box"></div>
+</div>
+<div id="exportAlert" class="export-alert" role="status" aria-live="polite"></div>
   <div class="filters">
     <select id="stormFilter"><option value="ALL">Toutes les tempêtes</option></select>
     <select id="typeFilter">
@@ -40,6 +55,19 @@
       <option value="Urgence">Urgence</option>
     </select>
   </div>
+<div class="filters">
+    <select id="stormFilter"><option value="ALL">Toutes les tempêtes</option></select>
+    <select id="typeFilter">
+      <option value="ALL">Toutes les actions</option>
+      <option value="Fait">Fait / Finition</option>
+      <option value="Char">Char</option>
+      <option value="Bac">Bac</option>
+      <option value="Impayé">Pas payé</option>
+      <option value="Urgence">Urgence</option>
+    </select>
+    <button id="btnResetFilters" class="btn" type="button">Réinitialiser</button>
+  </div>
+  <ul class="list" id="historyList"></ul>
   <ul class="list" id="historyList"></ul>
 </div>
 
@@ -81,24 +109,37 @@ function renderList() {
     return;
   }
   ul.innerHTML = filtered.map(e => {
-    const dt = new Date(e.ts || Date.now()).toLocaleString('fr-CA', {
+    const ts = e.ts || Date.now();
+    const dObj = new Date(ts);
+    const isoDate = dObj.toLocaleDateString('en-CA'); // YYYY-MM-DD pour #dateFilter
+    const dt = dObj.toLocaleString('fr-CA', {
       year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
     });
-    return `<li class="row">
+    const storm = e.stormLabel || e.stormId || 'Bordée';
+    const by = e.by || 'Chauffeur';
+    const mode = e.mode || 'GPS/Manuel';
+    const badge = e.badge || 'Info';
+    const title = e.title || 'Action';
+    const searchBlob = `${adresse} ${route} ${clientId} ${isoDate} ${dt} ${title} ${storm} ${by} ${mode} ${badge}`
+      .replace(/"/g, '&quot;');
+
+    return `<li class="row" data-date="${isoDate}" data-search="${searchBlob}">
       <div>
-        <div class="title">${dt} · ${e.title || 'Action'}</div>
-        <div class="meta">${e.stormLabel || e.stormId || 'Bordée'} · Par ${e.by || 'Chauffeur'} (${e.mode || 'GPS/Manuel'})</div>
+        <div class="title">${dt} · ${title}</div>
+        <div class="meta">${storm} · Par ${by} (${mode})</div>
       </div>
-      <span class="badge">${e.badge || 'Info'}</span>
+      <span class="badge">${badge}</span>
     </li>`;
   }).join('');
 }
 
 function populateStorms() {
   const sel = document.getElementById('stormFilter');
+  const prev = sel.value;
   const storms = [...new Set(allEntries.map(e => e.stormLabel || e.stormId || 'Bordée'))];
   sel.innerHTML = '<option value="ALL">Toutes les tempêtes</option>' +
     storms.map(s => `<option value="${s.replace(/"/g, '&quot;')}">${s}</option>`).join('');
+  sel.value = storms.includes(prev) ? prev : 'ALL';
 }
 
 function loadLocalFallback() {
@@ -128,6 +169,182 @@ try {
     renderList();
   });
 } catch (e) {}
+</script>
+<script>
+(function () {
+  const addrInput = document.getElementById("addrSearch");
+  const dateInput = document.getElementById("dateFilter");
+  const stormSelect = document.getElementById("stormFilter");
+  const typeSelect = document.getElementById("typeFilter");
+  const listEl = document.getElementById("historyList");
+  const boxEl = document.getElementById("addrSuggestions");
+  const btnExportAddr = document.getElementById("btnExportAddr");
+  const btnExportAll = document.getElementById("btnExportAll");
+const btnResetFilters = document.getElementById("btnResetFilters");
+  if (!listEl || !addrInput || !dateInput) return;
+
+  function norm(v) {
+    return String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  }
+
+ function getRows() {
+    return Array.from(listEl.querySelectorAll("li.row, .row")).filter((row) => {
+      return Boolean(row.dataset.date || row.querySelector(".badge"));
+    });
+  }
+
+function getFilteredRows() {
+    const q = norm(addrInput.value);
+    const d = dateInput.value; // YYYY-MM-DD
+    return getRows().filter((row) => {
+      const txt = norm(rowText(row));
+      const rowDate = row.dataset.date || "";
+      const matchAddr = !q || q.split(/\s+/).every((part) => txt.includes(part));
+      const matchDate = !d || rowDate === d || txt.includes(d);
+      return matchAddr && matchDate;
+    });
+  }
+
+  function applyExtraFilters() {
+    const rows = getRows();
+    const visible = new Set(getFilteredRows());
+    rows.forEach((row) => {
+      row.style.display = visible.has(row) ? "" : "none";
+    });
+    renderSuggestions();
+  }
+
+  function renderSuggestions() {
+    if (!boxEl) return;
+    const q = norm(addrInput.value);
+    if (!q) {
+      boxEl.style.display = "none";
+      return;
+    }
+    const seen = new Set();
+    const matches = [];
+    getRows().forEach((row) => {
+      const title = (row.querySelector(".title")?.textContent || rowText(row)).trim();
+      const key = norm(title);
+      if (key && key.includes(q) && !seen.has(key)) {
+        seen.add(key);
+        matches.push(title);
+      }
+    });
+    if (!matches.length) {
+      boxEl.style.display = "none";
+      return;
+    }
+    boxEl.innerHTML = matches.slice(0, 8).map((m) => `<button type="button">${m.replace(/</g, "&lt;")}</button>`).join("");
+    boxEl.style.display = "block";
+    boxEl.querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        addrInput.value = btn.textContent;
+        boxEl.style.display = "none";
+        applyExtraFilters();
+      });
+    });
+  }
+
+  function exportCsv(rows, filename) {
+    const lines = [["Ligne"]];
+    rows.forEach((row) => {
+      const clean = rowText(row).replace(/\s+/g, " ").trim().replace(/"/g, '""');
+      lines.push([`"${clean}"`]);
+    });
+    const blob = new Blob(["\uFEFF" + lines.map((l) => l.join(";")).join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+function exportCsv(rows, filename) {
+    const lines = [["Ligne"]];
+    rows.forEach((row) => {
+      const clean = rowText(row).replace(/\s+/g, " ").trim().replace(/"/g, '""');
+      lines.push([`"${clean}"`]);
+    });
+    const blob = new Blob(["\uFEFF" + lines.map((l) => l.join(";")).join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    const count = rows.length;
+    showExportAlert(`${count} ${count > 1 ? "lignes exportées" : "ligne exportée"} (${filename}).`);
+  }
+  }
+
+  addrInput.addEventListener("input", applyExtraFilters);
+  dateInput.addEventListener("change", applyExtraFilters);
+  stormSelect?.addEventListener("change", () => setTimeout(applyExtraFilters, 50));
+  typeSelect?.addEventListener("change", () => setTimeout(applyExtraFilters, 50));
+
+  const observer = new MutationObserver(() => setTimeout(applyExtraFilters, 30));
+  observer.observe(listEl, { childList: true, subtree: true });
+
+  const alertEl = document.getElementById("exportAlert");
+  let alertTimer = null;
+
+  function showExportAlert(msg) {
+    if (!alertEl) return;
+    alertEl.textContent = msg;
+    clearTimeout(alertTimer);
+    alertTimer = setTimeout(() => { alertEl.textContent = ""; }, 3000);
+  }
+
+  function syncExportState() {
+    const allRows = getRows();
+    const filteredRows = getFilteredRows();
+    if (btnExportAll) btnExportAll.disabled = allRows.length === 0;
+    if (btnExportAddr) btnExportAddr.disabled = filteredRows.length === 0;
+  }
+
+  const origApplyExtraFilters = applyExtraFilters;
+  applyExtraFilters = function () {
+    origApplyExtraFilters();
+    syncExportState();
+  };
+
+ btnExportAddr?.addEventListener("click", () => {
+    const rows = getFilteredRows();
+    if (!rows.length) {
+      showExportAlert("Aucune entrée filtrée à exporter.");
+      return;
+    }
+    exportCsv(rows, "historique-filtre.csv");
+  });
+
+  btnExportAll?.addEventListener("click", () => {
+    const rows = getRows();
+    if (!rows.length) {
+      showExportAlert("Aucune entrée à exporter.");
+      return;
+    }
+    exportCsv(rows, "historique-complet.csv");
+  });
+
+  syncExportState();
+btnResetFilters?.addEventListener("click", () => {
+  addrInput.value = "";
+  dateInput.value = "";
+  if (stormSelect) stormSelect.value = "ALL";
+  if (typeSelect) typeSelect.value = "ALL";
+  if (boxEl) boxEl.style.display = "none";
+
+  if (typeof renderList === "function") {
+    renderList();
+  }
+  applyExtraFilters();
+  showExportAlert("Filtres réinitialisés.");
+});
+  document.addEventListener("click", (e) => {
+    if (boxEl && !e.target.closest(".search-row")) boxEl.style.display = "none";
+  });
+})();
 </script>
 </body>
 </html>
