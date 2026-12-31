@@ -11,20 +11,59 @@
   h1 { margin: 0; font-size: 22px; }
   .sub { color: #94a3b8; font-size: 13px; margin-top: 2px; }
   .btn { background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 8px 12px; font-weight: 700; cursor: pointer; text-decoration: none; }
-  .filters { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
   select { background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 8px 10px; font-size: 14px; }
   .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .row { background: #ffffff; color: #0f172a; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .title { font-weight: 800; font-size: 15px; }
   .meta { color: #475569; font-size: 13px; margin-top: 2px; }
-  .badge { background: #2563eb; color: #fff; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 800; white-space: nowrap; }
-.search-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; position: relative; }
-.search-input, .date-input { background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 8px 10px; font-size: 14px; }
-.search-input { flex: 1; min-width: 220px; }
-.suggestions-box { position: absolute; top: 42px; left: 0; right: 0; background: #0f172a; border: 1px solid #475569; border-radius: 8px; max-height: 220px; overflow-y: auto; z-index: 30; display: none; }
-.suggestions-box button { width: 100%; text-align: left; background: none; border: 0; color: #f8fafc; padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #1e293b; }
-.btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.export-alert { font-size: 13px; color: #fca5a5; margin: -4px 0 10px; min-height: 18px; }
+  .badge { background: #2563eb; color: #fff; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+  .search-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .search-input {
+    flex: 1 1 220px;
+    min-width: 0;
+    min-height: 38px;
+    box-sizing: border-box;
+  }
+  .date-input {
+    flex: 0 0 auto;
+    min-height: 38px;
+    box-sizing: border-box;
+  }
+  .filters select {
+    flex: 1 1 180px;
+    min-width: 0;
+    min-height: 38px;
+    box-sizing: border-box;
+  }
+  #btnResetFilters {
+    flex: 0 0 auto;
+    min-height: 38px;
+    white-space: nowrap;
+  }
+  @media (max-width: 560px) {
+    .search-row .btn {
+      flex: 1 1 calc(50% - 4px);
+      text-align: center;
+    }
+    .date-input,
+    #btnResetFilters {
+      flex: 1 1 100%;
+      text-align: center;
+    }
+  }
+  .search-input, .date-input { background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 8px 10px; font-size: 14px; }
+  .suggestions-box { position: absolute; top: 42px; left: 0; right: 0; background: #0f172a; border: 1px solid #475569; border-radius: 8px; max-height: 220px; overflow-y: auto; z-index: 30; display: none; }
+  .suggestions-box button { width: 100%; text-align: left; background: none; border: 0; color: #f8fafc; padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #1e293b; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .export-alert { font-size: 13px; color: #fca5a5; margin: -4px 0 10px; min-height: 18px; }
 </style>
 </head>
 <body>
@@ -36,26 +75,15 @@
     </div>
     <a class="btn" href="./index.html">← Carte</a>
   </div>
-<div class="search-row">
-  <input id="addrSearch" class="search-input" type="text" placeholder="Adresse (ex. 30 ou 30 t)..." autocomplete="off">
-  <input id="dateFilter" class="date-input" type="date" aria-label="Filtrer par date">
-  <button id="btnExportAddr" class="btn" type="button">CSV adresse</button>
-  <button id="btnExportAll" class="btn" type="button">CSV tout</button>
-  <div id="addrSuggestions" class="suggestions-box"></div>
-</div>
-<div id="exportAlert" class="export-alert" role="status" aria-live="polite"></div>
-  <div class="filters">
-    <select id="stormFilter"><option value="ALL">Toutes les tempêtes</option></select>
-    <select id="typeFilter">
-      <option value="ALL">Toutes les actions</option>
-      <option value="Fait">Fait / Finition</option>
-      <option value="Char">Char</option>
-      <option value="Bac">Bac</option>
-      <option value="Impayé">Pas payé</option>
-      <option value="Urgence">Urgence</option>
-    </select>
+  <div class="search-row">
+    <input id="addrSearch" class="search-input" type="text" placeholder="Adresse (ex. 30 ou 30 t)..." autocomplete="off">
+    <input id="dateFilter" class="date-input" type="date" aria-label="Filtrer par date">
+    <button id="btnExportAddr" class="btn" type="button">CSV adresse</button>
+    <button id="btnExportAll" class="btn" type="button">CSV tout</button>
+    <div id="addrSuggestions" class="suggestions-box"></div>
   </div>
-<div class="filters">
+  <div id="exportAlert" class="export-alert" role="status" aria-live="polite"></div>
+  <div class="filters">
     <select id="stormFilter"><option value="ALL">Toutes les tempêtes</option></select>
     <select id="typeFilter">
       <option value="ALL">Toutes les actions</option>
@@ -67,8 +95,17 @@
     </select>
     <button id="btnResetFilters" class="btn" type="button">Réinitialiser</button>
   </div>
-  <ul class="list" id="historyList"></ul>
-  <ul class="list" id="historyList"></ul>
+  <ul id="historyList" class="list"></ul>
+</div>
+
+<div id="infoModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,.72);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:12px;max-width:520px;width:100%;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.5);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+      <strong id="infoModalTitle" style="font-size:16px;">Détail de l'entrée</strong>
+      <button id="infoModalClose" class="btn" type="button">Fermer</button>
+    </div>
+    <pre id="infoModalBody" style="margin:0;white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.5;background:#020617;padding:12px;border-radius:8px;border:1px solid #334155;"></pre>
+  </div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -111,7 +148,7 @@ function renderList() {
   ul.innerHTML = filtered.map(e => {
     const ts = e.ts || Date.now();
     const dObj = new Date(ts);
-    const isoDate = dObj.toLocaleDateString('en-CA'); // YYYY-MM-DD pour #dateFilter
+    const isoDate = dObj.toLocaleDateString('en-CA');
     const dt = dObj.toLocaleString('fr-CA', {
       year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
     });
@@ -131,6 +168,10 @@ function renderList() {
       <span class="badge">${badge}</span>
     </li>`;
   }).join('');
+
+  ul.querySelectorAll('li.row').forEach((li, i) => {
+    li._entry = filtered[i];
+  });
 }
 
 function populateStorms() {
@@ -180,22 +221,26 @@ try {
   const boxEl = document.getElementById("addrSuggestions");
   const btnExportAddr = document.getElementById("btnExportAddr");
   const btnExportAll = document.getElementById("btnExportAll");
-const btnResetFilters = document.getElementById("btnResetFilters");
+  const btnResetFilters = document.getElementById("btnResetFilters");
   if (!listEl || !addrInput || !dateInput) return;
 
   function norm(v) {
     return String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
   }
 
- function getRows() {
+  function rowText(row) {
+    return [row.dataset.search || "", row.textContent || ""].join(" ");
+  }
+
+  function getRows() {
     return Array.from(listEl.querySelectorAll("li.row, .row")).filter((row) => {
       return Boolean(row.dataset.date || row.querySelector(".badge"));
     });
   }
 
-function getFilteredRows() {
+  function getFilteredRows() {
     const q = norm(addrInput.value);
-    const d = dateInput.value; // YYYY-MM-DD
+    const d = dateInput.value;
     return getRows().filter((row) => {
       const txt = norm(rowText(row));
       const rowDate = row.dataset.date || "";
@@ -246,20 +291,17 @@ function getFilteredRows() {
     });
   }
 
+  const alertEl = document.getElementById("exportAlert");
+  let alertTimer = null;
+
+  function showExportAlert(msg) {
+    if (!alertEl) return;
+    alertEl.textContent = msg;
+    clearTimeout(alertTimer);
+    alertTimer = setTimeout(() => { alertEl.textContent = ""; }, 3000);
+  }
+
   function exportCsv(rows, filename) {
-    const lines = [["Ligne"]];
-    rows.forEach((row) => {
-      const clean = rowText(row).replace(/\s+/g, " ").trim().replace(/"/g, '""');
-      lines.push([`"${clean}"`]);
-    });
-    const blob = new Blob(["\uFEFF" + lines.map((l) => l.join(";")).join("\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(url);
-function exportCsv(rows, filename) {
     const lines = [["Ligne"]];
     rows.forEach((row) => {
       const clean = rowText(row).replace(/\s+/g, " ").trim().replace(/"/g, '""');
@@ -276,7 +318,6 @@ function exportCsv(rows, filename) {
     const count = rows.length;
     showExportAlert(`${count} ${count > 1 ? "lignes exportées" : "ligne exportée"} (${filename}).`);
   }
-  }
 
   addrInput.addEventListener("input", applyExtraFilters);
   dateInput.addEventListener("change", applyExtraFilters);
@@ -285,16 +326,6 @@ function exportCsv(rows, filename) {
 
   const observer = new MutationObserver(() => setTimeout(applyExtraFilters, 30));
   observer.observe(listEl, { childList: true, subtree: true });
-
-  const alertEl = document.getElementById("exportAlert");
-  let alertTimer = null;
-
-  function showExportAlert(msg) {
-    if (!alertEl) return;
-    alertEl.textContent = msg;
-    clearTimeout(alertTimer);
-    alertTimer = setTimeout(() => { alertEl.textContent = ""; }, 3000);
-  }
 
   function syncExportState() {
     const allRows = getRows();
@@ -309,7 +340,7 @@ function exportCsv(rows, filename) {
     syncExportState();
   };
 
- btnExportAddr?.addEventListener("click", () => {
+  btnExportAddr?.addEventListener("click", () => {
     const rows = getFilteredRows();
     if (!rows.length) {
       showExportAlert("Aucune entrée filtrée à exporter.");
@@ -327,20 +358,79 @@ function exportCsv(rows, filename) {
     exportCsv(rows, "historique-complet.csv");
   });
 
-  syncExportState();
-btnResetFilters?.addEventListener("click", () => {
-  addrInput.value = "";
-  dateInput.value = "";
-  if (stormSelect) stormSelect.value = "ALL";
-  if (typeSelect) typeSelect.value = "ALL";
-  if (boxEl) boxEl.style.display = "none";
+  const infoModal = document.getElementById("infoModal");
+  const infoModalTitle = document.getElementById("infoModalTitle");
+  const infoModalBody = document.getElementById("infoModalBody");
+  const infoModalClose = document.getElementById("infoModalClose");
 
-  if (typeof renderList === "function") {
-    renderList();
+  function closeInfoModal() {
+    if (infoModal) infoModal.style.display = "none";
   }
-  applyExtraFilters();
-  showExportAlert("Filtres réinitialisés.");
-});
+
+  infoModalClose?.addEventListener("click", closeInfoModal);
+  infoModal?.addEventListener("click", (e) => {
+    if (e.target === infoModal) closeInfoModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeInfoModal();
+  });
+
+  listEl.addEventListener("click", (e) => {
+    const badge = e.target.closest(".badge");
+    if (!badge) return;
+
+    const row = badge.closest("li, .row");
+    if (!row) return;
+
+    const entry = row._entry || null;
+    const titleEl = row.querySelector(".title");
+    const metaEl = row.querySelector(".meta");
+
+    const tsLabel = entry?.ts
+      ? new Date(entry.ts).toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" })
+      : null;
+
+    const gpsLabel =
+      entry?.lat != null && entry?.lng != null
+        ? `${entry.lat}, ${entry.lng}`
+        : entry?.coords || null;
+
+    const lines = [
+      `Badge : ${badge.textContent.trim()}`,
+      `Titre : ${entry?.title || titleEl?.textContent.trim() || "—"}`,
+      tsLabel ? `Date / heure : ${tsLabel}` : null,
+      entry?.stormLabel || entry?.stormId ? `Tempête : ${entry.stormLabel || entry.stormId}` : null,
+      entry?.by ? `Chauffeur : ${entry.by}` : null,
+      entry?.mode ? `Mode : ${entry.mode}` : null,
+      entry?.note || entry?.comment ? `Note : ${entry.note || entry.comment}` : null,
+      gpsLabel ? `GPS : ${gpsLabel}` : null,
+      !entry && metaEl ? `Détails : ${metaEl.textContent.trim()}` : null,
+      row.dataset.date ? `Date ISO : ${row.dataset.date}` : null
+    ].filter(Boolean);
+
+    if (infoModalTitle) {
+      infoModalTitle.textContent = entry?.title || titleEl?.textContent.trim() || "Détail de l'entrée";
+    }
+    if (infoModalBody) infoModalBody.textContent = lines.join("\n");
+    if (infoModal) infoModal.style.display = "flex";
+  });
+
+  syncExportState();
+
+  btnResetFilters?.addEventListener("click", () => {
+    addrInput.value = "";
+    dateInput.value = "";
+    if (stormSelect) stormSelect.value = "ALL";
+    if (typeSelect) typeSelect.value = "ALL";
+    if (boxEl) boxEl.style.display = "none";
+
+    if (typeof renderList === "function") {
+      renderList();
+    }
+    applyExtraFilters();
+    showExportAlert("Filtres réinitialisés.");
+  });
+
   document.addEventListener("click", (e) => {
     if (boxEl && !e.target.closest(".search-row")) boxEl.style.display = "none";
   });
