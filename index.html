@@ -797,112 +797,35 @@ body.driver-mode #btnGlobalLock {
 .btn-finition-tracteur {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
+  gap: 8px;
+  padding: 8px 12px;
   border-radius: 10px;
   background: #16a34a;
-  color: #FFFFFF;
+  color: #ffffff;
   font-weight: 700;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   cursor: pointer;
   white-space: nowrap;
 }
-.btn-finition-tracteur:hover { background: #15803d; }
-
-.modal-passages-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 5000;
-  background: rgba(15, 23, 42, 0.85);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-.modal-passages-sheet {
-  width: 100%;
-  max-width: 460px;
-  max-height: 90dvh;
-  overflow-y: auto;
-  background: #1e293b;
-  color: #f8fafc;
-  border: 1px solid #475569;
-  border-radius: 14px;
-  padding: 20px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-}
-.pass-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  background: #0f172a;
-  border: 1px solid #334155;
-  border-radius: 10px;
-  padding: 12px 14px;
-  margin-bottom: 10px;
-}
-.pass-row.disabled {
-  opacity: 0.45;
-  background: #161e2b;
-  pointer-events: none;
-}
-.pass-title { font-weight: 700; font-size: 14px; }
-.pass-sub { font-size: 11px; color: #94a3b8; }
-.pass-done-badge { color: #10b981; font-weight: 700; font-size: 12px; white-space: nowrap; }
-
-.btn-reset-storm {
-  width: 100%;
-  background: #b91c1c;
-  border: 1px solid #ef4444;
-  color: white;
+.btn-finition-tracteur .finition-state-pill {
+  font-size: 11px;
   font-weight: 800;
-  padding: 12px;
-  border-radius: 10px;
-  font-size: 13px;
-  cursor: pointer;
-  margin: 12px 0 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
 }
-.btn-reset-storm:hover { background: #991b1b; }
-
-.route-selector-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
-  margin: 14px 0;
-}
-.route-btn-choice {
+.btn-finition-tracteur.is-idle {
   background: #334155;
-  border: 1px solid #475569;
-  border-radius: 8px;
-  color: white;
-  font-weight: 800;
-  font-size: 16px;
-  padding: 10px 0;
-  cursor: pointer;
+  border-color: #64748b;
+  color: #cbd5e1;
+  opacity: 0.85;
 }
-.route-btn-choice:hover, .route-btn-choice.active {
-  background: #16a34a;
-  border-color: #4ade80;
-}
-/* Bouton Finition : flottant en bas à gauche (cellulaire + ordinateur) */
-#btnFinitionTracteur {
-  display: none !important;
-  position: fixed !important;
-  left: max(12px, env(safe-area-inset-left)) !important;
-  bottom: max(18px, env(safe-area-inset-bottom)) !important;
-  top: auto !important;
-  right: auto !important;
-  margin: 0 !important;
-  z-index: 9999 !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5) !important;
+.btn-finition-tracteur.is-idle .finition-state-pill {
+  background: rgba(15, 23, 42, 0.55);
+  color: #94a3b8;
 }
 
-body.finishing-active #btnFinitionTracteur {
-  display: inline-flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f172a">
@@ -937,6 +860,11 @@ body.finishing-active #btnFinitionTracteur {
     <button id="btnGlobalLock" type="button" onclick="toggleGlobalLock()" style="background:#334155;color:#fff;font-weight:600;height:28px;padding:5px 9px;font-size:12px;">🔓 Déverrouiller tout</button>
     <button id="btnGravelQuick" class="gravel-quick-btn" type="button" onclick="toggleGravelQuick()">Toutes / Gravier</button>
   <a href="./historique.html" id="btnHistorique" class="btn-historique" aria-label="Ouvrir l'historique par adresse">Historique</a>
+<button id="btnFinitionTracteur" class="btn-finition-tracteur is-idle" type="button" onclick="openTractorRouteModal()" aria-disabled="true">
+  <span>Finition</span>
+  <span id="finitionStateBadge" class="finition-state-pill">En attente</span>
+  <span id="currentRouteFinitionBadge"></span>
+</button>
 
   </div>
 </header>
@@ -2316,17 +2244,28 @@ function initFirebaseSync() {
       }
     });
 
- dbRef.child('finishingEnabled').on('value', (snap) => {
-   const enabled = !!snap.val();
-   document.body.classList.toggle('finishing-active', enabled);
-   const btn = document.getElementById('btnFinitionTracteur');
-   if (btn) {
-     btn.style.setProperty('display', enabled ? 'inline-flex' : 'none', 'important');
-   }
- });
-  } catch (e) {
-    if (syncEl) syncEl.textContent = 'Sync: local';
+dbRef.child('finishingEnabled').on('value', (snap) => {
+      setFinishingButtonState(!!snap.val());
+    });
+function setFinishingButtonState(enabled) {
+  const active = Boolean(enabled);
+  document.body.classList.toggle('finishing-active', active);
+
+  const btn = document.getElementById('btnFinitionTracteur');
+  const badge = document.getElementById('finitionStateBadge');
+  if (!btn) return;
+
+  btn.classList.toggle('is-idle', !active);
+  btn.disabled = !active;
+  btn.setAttribute('aria-disabled', String(!active));
+  btn.title = active
+    ? 'Finition active : choisir la route à terminer'
+    : 'Finition en attente : activée par l’admin';
+
+  if (badge) {
+    badge.textContent = active ? 'Actif' : 'En attente';
   }
+}
 }  
 function syncDoneToFirebase(id, isDone) {
   if (!dbRef) return;
@@ -3292,6 +3231,5 @@ keepScreenAwake();
     <button type="button" style="width:100%; padding:8px; background:#334155; border:none; border-radius:8px; color:white; font-weight:700; margin-top:14px;" onclick="closeTractorRouteModal()">Fermer</button>
   </div>
 </div>
-<button id="btnFinitionTracteur" class="btn-finition-tracteur" type="button" style="display:none;" onclick="openTractorRouteModal()">✅ Finition <span id="currentRouteFinitionBadge"></span></button>
 </body>
 </html>
