@@ -173,7 +173,15 @@ table.summary-table tbody tr:hover { background: rgba(56, 189, 248, 0.12); curso
 .filters input, .filters select { background: #1b263b; border-color: #334155; padding: 7px 10px; border-radius: 7px; }
 .row { display: flex; gap: 8px; }
 .row > * { flex: 1; }
-.list { flex: 1; overflow-y: auto; padding: 10px 12px; }
+.sidebar { min-height: 0; overflow: hidden; }
+.list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 10px 12px;
+}
 .item {
   padding: 11px 12px;
   border-radius: 10px;
@@ -268,7 +276,9 @@ body.map-only #map { flex: 1 1 auto; width: 100%; height: 100% !important; }.ite
   }
   .sidebar {
     width: 100%;
-    height: 48%;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 52dvh;
     border-right: none;
     border-top: 1px solid var(--border);
   }
