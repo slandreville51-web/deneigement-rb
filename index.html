@@ -3128,6 +3128,29 @@ window.openTractorRouteModal = openTractorRouteModal;
 window.closeTractorRouteModal = closeTractorRouteModal;
 window.setTractorFinitionRoute = setTractorFinitionRoute;
 window.triggerSectorEndPrompt = triggerSectorEndPrompt;
+['executePassageReset', 'executeFinitionSend', 'executeBordageOnly', 'executeEndStormReset'].forEach((fnName) => {
+  const original = window[fnName];
+  if (typeof original === 'function') {
+    window[fnName] = async (...args) => {
+      const res = await original(...args);
+      if (typeof closePassagesModal === 'function') closePassagesModal();
+      return res;
+    };
+  }
+});
+const styleFix = document.createElement('style');
+styleFix.textContent = `
+  .modal-passages-sheet {
+    max-height: 88vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #modalTractorRoute.open,
+  #sectorEndContainer.open {
+    display: flex !important;
+  }
+`;
+document.head.appendChild(styleFix);
 </script>
 <script>
 if ('serviceWorker' in navigator) {
