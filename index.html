@@ -825,7 +825,80 @@ body.driver-mode #btnGlobalLock {
   background: rgba(15, 23, 42, 0.55);
   color: #94a3b8;
 }
-
+.modal-passages-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 4500;
+  background: rgba(2, 6, 23, 0.82);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-passages-sheet {
+  width: min(94vw, 420px);
+  max-height: 88vh;
+  overflow-y: auto;
+  background: #1e293b;
+  border: 1px solid #475569;
+  border-radius: 14px;
+  padding: 16px;
+  color: #f8fafc;
+}
+.pass-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  margin-bottom: 8px;
+}
+.pass-row.disabled {
+  opacity: 0.6;
+}
+.pass-title { font-weight: 700; font-size: 14px; }
+.pass-sub { font-size: 11px; color: #94a3b8; }
+.pass-done-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #4ade80;
+  background: rgba(22, 163, 74, 0.2);
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+.btn-reset-storm {
+  width: 100%;
+  padding: 10px;
+  background: #dc2626;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 700;
+  margin-top: 8px;
+  cursor: pointer;
+}
+.route-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.route-btn-choice {
+  padding: 12px 0;
+  font-size: 16px;
+  font-weight: 800;
+  border-radius: 10px;
+  background: #0f172a;
+  border: 1px solid #475569;
+  color: #fff;
+  cursor: pointer;
+}
+.route-btn-choice.active {
+  background: #16a34a;
+  border-color: #4ade80;
+}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f172a">
@@ -2247,6 +2320,11 @@ function initFirebaseSync() {
 dbRef.child('finishingEnabled').on('value', (snap) => {
       setFinishingButtonState(!!snap.val());
     });
+  } catch (e) {
+    if (syncEl) syncEl.textContent = 'Sync: local';
+  }
+}
+
 function setFinishingButtonState(enabled) {
   const active = Boolean(enabled);
   document.body.classList.toggle('finishing-active', active);
@@ -2266,7 +2344,6 @@ function setFinishingButtonState(enabled) {
     badge.textContent = active ? 'Actif' : 'En attente';
   }
 }
-}  
 function syncDoneToFirebase(id, isDone) {
   if (!dbRef) return;
   dbRef.child('doneIds').child(String(id)).set(isDone ? { by: currentDriver || 'Chauffeur', ts: Date.now() } : null);
