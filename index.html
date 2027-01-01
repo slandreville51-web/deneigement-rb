@@ -3172,9 +3172,58 @@ keepScreenAwake();
   });
 })();
 </script>
+
+<!-- Modal Admin : Gestion des Passages & Fin de tempête -->
+<div class="modal-passages-backdrop" id="modalPassagesAdmin" onclick="closePassagesModal()">
+  <div class="modal-passages-sheet" onclick="event.stopPropagation()">
+    <h3 style="margin:0 0 10px 0; font-size:17px; color:#38bdf8; text-align:center;">🔄 Gestion des passages (Admin)</h3>
+
+    <div class="pass-row" id="passRow1">
+      <div><div class="pass-title">Passage 1</div><div class="pass-sub">Archive et remet à zéro</div></div>
+      <button type="button" class="btn-pass-action" onclick="executePassageReset(1)">Envoyer</button>
+    </div>
+    <div class="pass-row" id="passRow2">
+      <div><div class="pass-title">Passage 2</div><div class="pass-sub">Archive et remet à zéro</div></div>
+      <button type="button" class="btn-pass-action" onclick="executePassageReset(2)">Envoyer</button>
+    </div>
+    <div class="pass-row" id="passRow3">
+      <div><div class="pass-title">Passage 3</div><div class="pass-sub">Archive et remet à zéro</div></div>
+      <button type="button" class="btn-pass-action" onclick="executePassageReset(3)">Envoyer</button>
+    </div>
+    <div class="pass-row" id="passRow4">
+      <div><div class="pass-title">Passage 4</div><div class="pass-sub">Archive et remet à zéro</div></div>
+      <button type="button" class="btn-pass-action" onclick="executePassageReset(4)">Envoyer</button>
+    </div>
+    <div class="pass-row" id="passRow5">
+      <div><div class="pass-title">Passage 5</div><div class="pass-sub">Archive et remet à zéro</div></div>
+      <button type="button" class="btn-pass-action" onclick="executePassageReset(5)">Envoyer</button>
+    </div>
+    <div class="pass-row" id="passRow6">
+      <div><div class="pass-title">Passage 6</div><div class="pass-sub">Archive et remet à zéro</div></div>
+      <button type="button" class="btn-pass-action" onclick="executePassageReset(6)">Envoyer</button>
+    </div>
+
+    <div class="pass-row" id="passRowFinition">
+      <div><div class="pass-title">Finition</div><div class="pass-sub">Active le bouton vert sur les tracteurs</div></div>
+      <button type="button" class="btn-pass-finition" onclick="executeFinitionSend()">Envoyer</button>
+    </div>
+
+    <button type="button" style="width:100%; padding:10px; background:#0284c7; border:none; border-radius:8px; color:white; font-weight:700; margin-top:4px; cursor:pointer;" onclick="executeBordageOnly()">
+      Bordage seulement
+    </button>
+
+    <button type="button" class="btn-reset-storm" onclick="executeEndStormReset()">
+      🚨 FIN DE TEMPÊTE (Tout réinitialiser)
+    </button>
+
+    <button type="button" style="width:100%; padding:8px; background:#334155; border:none; border-radius:8px; color:white; font-weight:700; margin-top:6px; cursor:pointer;" onclick="closePassagesModal()">
+      Fermer
+    </button>
+  </div>
+</div>
+
 <!-- Modal Chauffeur : Choix Route Finition -->
 <div class="modal-passages-backdrop" id="modalTractorRoute" onclick="closeTractorRouteModal()">
-<div class="modal-passages-backdrop" id="modalPassagesAdmin" onclick="closePassagesModal()">
   <div class="modal-passages-sheet" onclick="event.stopPropagation()">
     <h3 style="margin:0 0 6px 0; font-size:17px; color:#4ade80; text-align:center;">🚜 Finition de secteur</h3>
     <div id="tractorRouteText" style="font-size:13px; color:#cbd5e1; text-align:center; margin-bottom:12px;">Quelle route terminez-vous ?</div>
