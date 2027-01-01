@@ -2369,6 +2369,11 @@ function initFirebaseSync() {
     });
 
 dbRef.child('finishingEnabled').on('value', (snap) => {
+dbRef.child('finishingEnabled').on('value', (snap) => {
+  const enabled = Boolean(snap.val());
+  setFinishingButtonState(enabled);
+  showToast('Firebase finition: ' + enabled, 2500);
+});
   setFinishingButtonState(Boolean(snap.val()));
 });
   } catch (e) {
