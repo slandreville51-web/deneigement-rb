@@ -439,14 +439,25 @@ body.driver-mode #btnGlobalLock {
 .rb-modal-sheet {
   width: 100%;
   max-width: 540px;
-  min-height: 100dvh;
-  background: #ffffff;
-  color: #0f172a;
-  padding: 16px 16px 28px;
+  max-height: 100dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 16px 16px 40px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+
+.rb-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .rb-modal-topbar {
   display: flex;
@@ -511,8 +522,8 @@ body.driver-mode #btnGlobalLock {
   width: 100%;
   min-height: 58px;
   border-radius: 14px;
-  border: none;
-  background: #eab308;
+  border: 2px solid #0f172a;
+  background: #ffff00;
   color: #0f172a;
   font-size: 17px;
   font-weight: 900;
@@ -548,7 +559,7 @@ body.driver-mode #btnGlobalLock {
 .rb-btn-unpaid { background: #2563eb; }
 .rb-btn-urgence { background: #f59e0b; color: #0f172a; }
 .rb-btn-call { background: #475569; text-transform: none; font-size: 15px; }
-.rb-btn-reset { background: #475569; text-transform: none; font-size: 15px; }
+.rb-btn-reset { background: #16a34a !important; color: #ffffff !important; text-transform: none; font-size: 15px; }
 
 .rb-history-card {
   background: #f8fafc;
@@ -606,7 +617,7 @@ body.driver-mode #btnGlobalLock {
   justify-content: space-between;
 }
 .rb-accordion > summary::-webkit-details-marker { display: none; }
-.rb-storm-sub { margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; }
+.rb-storm-sub { margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 10px;}
 .rb-storm-sub > summary {
   padding: 8px 12px;
   font-size: 13px;
@@ -633,6 +644,132 @@ body.driver-mode #btnGlobalLock {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   padding-bottom: 80px;
+}
+/* Thème sombre façon maquette cabine */
+.rb-modal-sheet {
+  background: #0f172a;
+  color: #f8fafc;
+}
+.rb-route-pill {
+  background: #1e293b;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+.rb-title { color: #f8fafc; }
+.rb-meta { color: #94a3b8; }
+
+.rb-status-banner {
+  background: rgba(120, 53, 15, 0.35);
+  color: #fde68a;
+  border: 1px solid #d97706;
+}
+.rb-status-banner.is-done {
+  background: rgba(6, 78, 59, 0.45);
+  color: #a7f3d0;
+  border-color: #10b981;
+}
+
+/* Panneau Repassage (Vérification) */
+.rb-repass-box {
+  display: none;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 14px;
+  flex-direction: column;
+  gap: 12px;
+}
+.rb-repass-box.show { display: flex; }
+.rb-repass-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+.rb-repass-question {
+  font-size: 20px;
+  font-weight: 900;
+  color: #ffffff;
+  margin-top: 2px;
+}
+.rb-repass-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.rb-card-btn {
+  border-radius: 12px;
+  padding: 14px 10px;
+  border: 1px solid transparent;
+  color: #ffffff;
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.rb-card-btn strong { font-size: 14px; line-height: 1.2; }
+.rb-card-btn small { font-size: 11px; opacity: 0.9; font-weight: 500; }
+.rb-card-green { background: #166534; border-color: #22c55e; }
+.rb-card-red { background: #7f1d1d; border-color: #ef4444; }
+
+.rb-option-pills {
+  display: flex;
+  gap: 8px;
+}
+.rb-pill-opt {
+  flex: 1;
+  background: #0f172a;
+  color: #cbd5e1;
+  border: 1px solid #475569;
+  border-radius: 999px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rb-pill-opt.active {
+  border-color: #f87171;
+  color: #fecaca;
+  background: rgba(127, 29, 29, 0.35);
+}
+
+/* Historique sombre */
+.rb-history-card {
+  background: #1e293b;
+  border-color: #334155;
+}
+.rb-history-head {
+  background: #172133;
+  color: #f8fafc;
+}
+.rb-history-row {
+  background: #0f172a;
+  border-top-color: #1e293b;
+}
+.rb-history-title { color: #f8fafc; }
+.rb-history-sub { color: #94a3b8; }
+.rb-accordion {
+  background: #172133;
+  border-top-color: #334155;
+}
+.rb-accordion > summary { color: #e2e8f0; }
+.rb-storm-sub {
+  background: #0f172a;
+  border-color: #334155;
+}
+/* Pastille Clôture (Obstacle persistant) - Octogone STOP */
+.rb-marker-closed-wrap {
+  background: transparent !important;
+  border: none !important;
+}
+.rb-marker-closed-svg {
+  width: 34px;
+  height: 38px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+  display: block;
 }
 </style>
 <link rel="manifest" href="manifest.json">
@@ -792,6 +929,34 @@ body.driver-mode #btnGlobalLock {
     <div class="rb-meta" id="rbModalMeta"></div>
 
     <div class="rb-status-banner" id="rbModalStatus">⚠️ Statut actuel : En attente (GPS)</div>
+<div class="rb-repass-box" id="rbRepassBox">
+      <div>
+        <div class="rb-repass-kicker">Repassage (Vérification)</div>
+        <div class="rb-repass-question" id="rbRepassQuestion">Le char est-il encore là ?</div>
+      </div>
+
+      <div class="rb-repass-grid">
+        <button type="button" class="rb-card-btn rb-card-green" id="rbBtnLiberated">
+          <span style="font-size:20px;">✅</span>
+          <strong>Libéré —<br/>Finition complète</strong>
+          <small>L'obstacle est parti, cour finie</small>
+        </button>
+
+        <button type="button" class="rb-card-btn rb-card-red" id="rbBtnCloseFinal">
+          <span style="font-size:20px;">🛑</span>
+          <strong>Clôturer —<br/>Obstacle toujours là</strong>
+          <small>Fin définitive — Dossier clos</small>
+        </button>
+      </div>
+
+      <div class="rb-option-pills">
+        <button type="button" class="rb-pill-opt" id="rbOptChar">🚗 Char encore là</button>
+        <button type="button" class="rb-pill-opt" id="rbOptBac">🗑️ Bacs encore là</button>
+      </div>
+      <div style="font-size:11px;color:#94a3b8;text-align:center;">
+        Prend en note la fin définitive sans bloquer le verrou de 30 min.
+      </div>
+    </div>
 
     <button type="button" class="rb-btn-primary-done" id="rbBtnDoneGPS">
       ✓ MARQUER FAIT (SECOURS GPS)
@@ -804,7 +969,7 @@ body.driver-mode #btnGlobalLock {
       <button type="button" class="rb-btn rb-btn-urgence" id="rbBtnUrgence">🚨 URGENCE</button>
       <button type="button" class="rb-btn rb-btn-call" id="rbBtnCall">📞 APPELER CLIENT</button>
       <button type="button" class="rb-btn rb-btn-reset" id="rbBtnPending">↺ REMETTRE EN ATTENTE</button>
-<button type="button" class="rb-btn rb-btn-close-final" id="rbBtnCloseFinal" style="grid-column: 1 / -1; background:#334155;">
+<button type="button" class="rb-btn rb-btn-close-final" id="rbBtnCloseFinalBottom" style="grid-column: 1 / -1; background:#dc2626; color:#ffffff;">
   🔒 Clôturer (Obstacle persistant)
 </button>
       <button type="button" class="rb-btn rb-btn-call" style="grid-column: 1 / -1;" id="rbBtnSeasonHistory">
@@ -1006,7 +1171,35 @@ function classifySurface(c) {
   if (raw.includes('asph')) return 'asphalte';
   return 'autre';
 }
+// Stockage des clients clôturés pour obstacle persistant (ne devient pas jaune)
+const closedObstacleIds = new Set(
+  JSON.parse(localStorage.getItem('rb_closed_obstacle_ids') || '[]')
+);
+function saveClosedObstacleLocal() {
+  localStorage.setItem('rb_closed_obstacle_ids', JSON.stringify([...closedObstacleIds]));
+}
 
+// Icône Leaflet SVG : Octogone rouge STOP (#D91E2A) + bordure blanche + main & cadenas
+function createClosedStopIcon() {
+  const svg = `
+    <svg class="rb-marker-closed-svg" viewBox="0 0 64 72" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="24,58 40,58 32,71" fill="#D91E2A"/>
+      <polygon points="20,4 44,4 60,20 60,44 44,60 20,60 4,44 4,20" fill="#D91E2A" stroke="#991B1B" stroke-width="2"/>
+      <polygon points="21.5,8.5 42.5,8.5 55.5,21.5 55.5,42.5 42.5,55.5 21.5,55.5 8.5,42.5 8.5,21.5" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
+      <path d="M21 31v-9a2 2 0 1 1 4 0v6h1V19a2 2 0 1 1 4 0v9h1V21a2 2 0 1 1 4 0v10h1V25a2 2 0 1 1 4 0v11c0 6-4 10-9.5 10C25 46 21 41.5 21 36v-5z" fill="#FFFFFF"/>
+      <rect x="33" y="34" width="14" height="11" rx="2" fill="#FFFFFF" stroke="#D91E2A" stroke-width="1.5"/>
+      <path d="M36 34v-2.5a4 4 0 0 1 8 0V34" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+      <circle cx="40" cy="39" r="1.4" fill="#D91E2A"/>
+      <rect x="39.3" y="39.8" width="1.4" height="2.8" rx="0.5" fill="#D91E2A"/>
+    </svg>`;
+  return L.divIcon({
+    className: 'rb-marker-closed-wrap',
+    html: svg,
+    iconSize: [34, 38],
+    iconAnchor: [17, 38],
+    popupAnchor: [0, -34]
+  });
+}
 function renderSummaryTable() {
   const body = document.getElementById('summaryBody');
   const colLabel = document.getElementById('summaryColLabel');
@@ -1426,9 +1619,13 @@ function render() {
     const isMoving = !driverMode && (globalUnlocked || unlockedMoveId === c.id);
     if (c.lat != null && c.lng != null) {
       const alertObj = alertsMap.get(String(c.id));
+      const isClosedObstacle = closedObstacleIds.has(String(c.id));
       const m = L.marker([c.lat, c.lng], {
-        icon: alertObj ? makeAlertIcon(alertObj) : makeIcon(getMarkerColor(c), c.locked, isSusp, isMoving, doneIds.has(c.id)),
-        draggable: isMoving
+        icon: isClosedObstacle
+          ? createClosedStopIcon()
+          : (alertObj ? makeAlertIcon(alertObj) : makeIcon(getMarkerColor(c), c.locked, isSusp, isMoving, doneIds.has(c.id))),
+        draggable: isMoving,
+        zIndexOffset: isClosedObstacle ? 600 : 0
       });
       m.bindPopup(buildPopupHtml(c));
       m.on('dblclick', (e) => {
@@ -2474,6 +2671,8 @@ window.openClientModal = function openClientModal(id) {
   if (doneBtn) {
     doneBtn.onclick = (e) => {
       if (e) e.stopPropagation();
+      closedObstacleIds.delete(String(c.id));
+      saveClosedObstacleLocal();
       try { if (!doneIds.has(c.id)) toggleDoneTrip(c.id); } catch (err) { console.error('toggleDoneTrip:', err); }
       try { appendStormEntry(c.id, { title: 'Finition (Secours GPS)', mode: 'Manuel', badge: 'Finition', badgeClass: 'rb-badge-finition' }); } catch (err) { console.error('appendStormEntry:', err); }
       closeNow();
@@ -2484,25 +2683,29 @@ window.openClientModal = function openClientModal(id) {
   if (pendingBtn) {
     pendingBtn.onclick = (e) => {
       if (e) e.stopPropagation();
+      closedObstacleIds.delete(String(c.id));
+      saveClosedObstacleLocal();
       try { if (doneIds.has(c.id)) toggleDoneTrip(c.id); } catch (err) { console.error('toggleDoneTrip:', err); }
       try { if (alertsMap.has(String(c.id))) clearClientAlert(c.id); } catch (err) { console.error('clearClientAlert:', err); }
       try { appendStormEntry(c.id, { title: 'Remis en attente', mode: 'Manuel', badge: 'Attente', badgeClass: 'rb-badge-info' }); } catch (err) { console.error('appendStormEntry:', err); }
       closeNow();
     };
   }
-const closeFinalBtn = document.getElementById('rbBtnCloseFinal');
-  if (closeFinalBtn) {
-    closeFinalBtn.onclick = (e) => {
+const closeFinalBtnBottom = document.getElementById('rbBtnCloseFinalBottom');
+  if (closeFinalBtnBottom) {
+    closeFinalBtnBottom.onclick = (e) => {
       if (e) e.stopPropagation();
       const alertObj = alertsMap.get(String(c.id));
       const reason = alertObj && alertObj.type === 'poubelle'
         ? 'Fin définitive — Obstacle persistant (Bacs restés)'
         : 'Fin définitive — Obstacle persistant (Char toujours là)';
-      try {
-        if (!doneIds.has(c.id)) toggleDoneTrip(c.id);
-      } catch (err) {
-        console.error('toggleDoneTrip:', err);
+      if (doneIds.has(c.id)) {
+        doneIds.delete(c.id);
+        saveDoneIds();
+        syncDoneToFirebase(c.id, false);
       }
+      closedObstacleIds.add(String(c.id));
+      saveClosedObstacleLocal();
       try {
         if (alertsMap.has(String(c.id))) clearClientAlert(c.id);
       } catch (err) {
@@ -2513,7 +2716,83 @@ const closeFinalBtn = document.getElementById('rbBtnCloseFinal');
           title: reason,
           mode: 'Manuel',
           badge: 'Clos (obstacle)',
+          badgeClass: 'rb-badge-char',
+          isFinish: true
+        });
+      } catch (err) {
+        console.error('appendStormEntry:', err);
+      }
+      closeNow();
+    };
+  }
+const repassBox = document.getElementById('rbRepassBox');
+  const repassQuestion = document.getElementById('rbRepassQuestion');
+  const optChar = document.getElementById('rbOptChar');
+  const optBac = document.getElementById('rbOptBac');
+  const isObstacleAlert = alertObj && (alertObj.type === 'char' || alertObj.type === 'poubelle');
+  let selectedObstacle = (alertObj && alertObj.type === 'poubelle') ? 'poubelle' : 'char';
+
+  const syncObstaclePills = () => {
+    if (optChar) optChar.classList.toggle('active', selectedObstacle === 'char');
+    if (optBac) optBac.classList.toggle('active', selectedObstacle === 'poubelle');
+    if (repassQuestion) {
+      repassQuestion.textContent = selectedObstacle === 'poubelle'
+        ? 'Les bacs sont-ils encore là ?'
+        : 'Le char est-il encore là ?';
+    }
+  };
+
+  if (repassBox) {
+    repassBox.classList.toggle('show', Boolean(isObstacleAlert));
+    syncObstaclePills();
+  }
+  if (optChar) optChar.onclick = (e) => { e.stopPropagation(); selectedObstacle = 'char'; syncObstaclePills(); };
+  if (optBac) optBac.onclick = (e) => { e.stopPropagation(); selectedObstacle = 'poubelle'; syncObstaclePills(); };
+
+  const liberatedBtn = document.getElementById('rbBtnLiberated');
+  if (liberatedBtn) {
+    liberatedBtn.onclick = (e) => {
+      if (e) e.stopPropagation();
+      try { if (!doneIds.has(c.id)) toggleDoneTrip(c.id); } catch (err) { console.error(err); }
+      try { if (alertsMap.has(String(c.id))) clearClientAlert(c.id); } catch (err) { console.error(err); }
+      try {
+        appendStormEntry(c.id, {
+          title: 'Finition complète — Obstacle libéré',
+          mode: 'Manuel',
+          badge: 'Finition',
           badgeClass: 'rb-badge-finition',
+          isFinish: true
+        });
+      } catch (err) { console.error(err); }
+      closeNow();
+    };
+  }
+
+const closeFinalBtn2 = document.getElementById('rbBtnCloseFinal');
+  if (closeFinalBtn2) {
+    closeFinalBtn2.onclick = (e) => {
+      if (e) e.stopPropagation();
+      const reason = selectedObstacle === 'poubelle'
+        ? 'Clôture : Bacs toujours là (Fin définitive)'
+        : 'Clôture : Char toujours là (Fin définitive)';
+      if (doneIds.has(c.id)) {
+        doneIds.delete(c.id);
+        saveDoneIds();
+        syncDoneToFirebase(c.id, false);
+      }
+      closedObstacleIds.add(String(c.id));
+      saveClosedObstacleLocal();
+      try {
+        if (alertsMap.has(String(c.id))) clearClientAlert(c.id);
+      } catch (err) {
+        console.error('clearClientAlert:', err);
+      }
+      try {
+        appendStormEntry(c.id, {
+          title: reason,
+          mode: 'Manuel',
+          badge: 'Clos (obstacle)',
+          badgeClass: 'rb-badge-char',
           isFinish: true
         });
       } catch (err) {
