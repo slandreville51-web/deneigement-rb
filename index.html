@@ -264,7 +264,7 @@ body.map-only .legend,
 body.map-only header h1,
 body.map-only header .subtitle,
 body.map-only .controls button:not(#btnGpsTrack):not(#btnMapOnly):not(#btnDriverMode):not(#btnResetDone):not(#btnGlobalLock):not(#btnGravelQuick):not(#btnFinitionTracteur) { display: none !important; }
-body.map-only header { padding: 6px 104px 6px 10px; min-height: 46px; }
+body.map-only header { padding: 6px 104px 6px 10px; min-height: 46px; overflow: hidden; }
 body.map-only .controls { gap: 6px; }
 body.map-only .main { height: calc(100dvh - 48px) !important; }
 body.map-only #map { flex: 1 1 auto; width: 100%; height: 100% !important; }.item.done-trip { border-color: #10b981; background: rgba(16, 185, 129, 0.14); }
@@ -885,30 +885,16 @@ body.driver-mode #btnGlobalLock {
   background: #16a34a;
   border-color: #4ade80;
 }
-body.finishing-active #btnFinitionTracteur {
-  display: inline-flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-}
-body.finishing-active #btnFinitionTracteur {
-  display: inline-flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  position: fixed !important;
-  top: 56px !important;
-  right: 12px !important;
-  z-index: 2500 !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5) !important;
-}
 /* Bouton Finition : flottant en bas à gauche (cellulaire + ordinateur) */
 #btnFinitionTracteur {
+  display: none !important;
   position: fixed !important;
   left: max(12px, env(safe-area-inset-left)) !important;
   bottom: max(18px, env(safe-area-inset-bottom)) !important;
   top: auto !important;
   right: auto !important;
-  margin-left: 0 !important;
-  z-index: 2500 !important;
+  margin: 0 !important;
+  z-index: 9999 !important;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5) !important;
 }
 
@@ -951,7 +937,7 @@ body.finishing-active #btnFinitionTracteur {
     <button id="btnGlobalLock" type="button" onclick="toggleGlobalLock()" style="background:#334155;color:#fff;font-weight:600;height:28px;padding:5px 9px;font-size:12px;">🔓 Déverrouiller tout</button>
     <button id="btnGravelQuick" class="gravel-quick-btn" type="button" onclick="toggleGravelQuick()">Toutes / Gravier</button>
   <a href="./historique.html" id="btnHistorique" class="btn-historique" aria-label="Ouvrir l'historique par adresse">Historique</a>
-<button id="btnFinitionTracteur" class="btn-finition-tracteur" type="button" style="display:none;" onclick="openTractorRouteModal()">✅ Finition <span id="currentRouteFinitionBadge"></span></button>
+
   </div>
 </header>
 <div class="main">
@@ -3306,5 +3292,6 @@ keepScreenAwake();
     <button type="button" style="width:100%; padding:8px; background:#334155; border:none; border-radius:8px; color:white; font-weight:700; margin-top:14px;" onclick="closeTractorRouteModal()">Fermer</button>
   </div>
 </div>
+<button id="btnFinitionTracteur" class="btn-finition-tracteur" type="button" style="display:none;" onclick="openTractorRouteModal()">✅ Finition <span id="currentRouteFinitionBadge"></span></button>
 </body>
 </html>
