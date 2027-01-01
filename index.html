@@ -885,6 +885,11 @@ body.driver-mode #btnGlobalLock {
   background: #16a34a;
   border-color: #4ade80;
 }
+body.finishing-active #btnFinitionTracteur {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f172a">
@@ -919,7 +924,7 @@ body.driver-mode #btnGlobalLock {
     <button id="btnGlobalLock" type="button" onclick="toggleGlobalLock()" style="background:#334155;color:#fff;font-weight:600;height:28px;padding:5px 9px;font-size:12px;">🔓 Déverrouiller tout</button>
     <button id="btnGravelQuick" class="gravel-quick-btn" type="button" onclick="toggleGravelQuick()">Toutes / Gravier</button>
   <a href="./historique.html" id="btnHistorique" class="btn-historique" aria-label="Ouvrir l'historique par adresse">Historique</a>
-<button id="btnFinitionTracteur" class="btn-finition-tracteur" type="button" style="display:none; margin-left:auto;" onclick="openTractorRouteModal()">✅ Finition <span id="currentRouteFinitionBadge"></span></button>
+<button id="btnFinitionTracteur" class="btn-finition-tracteur" type="button" style="display:none;" onclick="openTractorRouteModal()">✅ Finition <span id="currentRouteFinitionBadge"></span></button>
   </div>
 </header>
 <div class="main">
@@ -2298,13 +2303,14 @@ function initFirebaseSync() {
       }
     });
 
-    dbRef.child('finishingEnabled').on('value', (snap) => {
-      const enabled = !!snap.val();
-      const btn = document.getElementById('btnFinitionTracteur');
-      if (btn) {
-        btn.style.setProperty('display', enabled ? 'inline-flex' : 'none', 'important');
-      }
-    });
+ dbRef.child('finishingEnabled').on('value', (snap) => {
+   const enabled = !!snap.val();
+   document.body.classList.toggle('finishing-active', enabled);
+   const btn = document.getElementById('btnFinitionTracteur');
+   if (btn) {
+     btn.style.setProperty('display', enabled ? 'inline-flex' : 'none', 'important');
+   }
+ });
   } catch (e) {
     if (syncEl) syncEl.textContent = 'Sync: local';
   }
