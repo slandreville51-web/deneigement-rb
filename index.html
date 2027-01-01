@@ -594,7 +594,12 @@ body.driver-mode #btnGlobalLock {
 .rb-badge-bac { background: #d97706; }
 .rb-badge-urgence { background: #ca8a04; color: #0f172a; }
 .rb-badge-info { background: #475569; }
-
+.rb-badge-clos { background: #dc2626; }
+.rb-btn-close-obstacle {
+  background: #991b1b;
+  color: #ffffff;
+  grid-column: 1 / -1;
+}
 .rb-accordion { border-top: 1px solid #e2e8f0; padding: 10px 14px; background: #f8fafc; }
 .rb-accordion > summary {
   list-style: none;
@@ -804,6 +809,9 @@ body.driver-mode #btnGlobalLock {
       <button type="button" class="rb-btn rb-btn-urgence" id="rbBtnUrgence">🚨 URGENCE</button>
       <button type="button" class="rb-btn rb-btn-call" id="rbBtnCall">📞 APPELER CLIENT</button>
       <button type="button" class="rb-btn rb-btn-reset" id="rbBtnPending">↺ REMETTRE EN ATTENTE</button>
+<button type="button" class="rb-btn rb-btn-close-obstacle" id="rbBtnCloseObstacle" style="display:none;">
+        🛑 CLÔTURER (OBSTACLE PERSISTANT)
+      </button>
       <button type="button" class="rb-btn rb-btn-call" style="grid-column: 1 / -1;" id="rbBtnSeasonHistory">
         📜 HISTORIQUE SAISON (PAGE COMPLÈTE)
       </button>
@@ -2333,7 +2341,10 @@ function writeClientPassState(clientId, nextState) {
     });
   }
 }
-
+function formatPassLabel(passNumber, isFinish) {
+  if (isFinish) return 'Finition';
+  return `Passe ${passNumber || 1}`;
+}
 function prepareHistoryPass(clientId, isFinish = false) {
   const key = String(clientId);
   const now = Date.now();
@@ -2425,51 +2436,54 @@ document.getElementById('rbModalMeta').innerHTML =
     ? `⚠️ Statut actuel : Alerte ${alertObj.label} (${alertObj.by || 'Chauffeur'})`
     : (isDone ? '✓ Statut actuel : Fait' : '⚠️ Statut actuel : En attente (GPS)');
 
-  const phone = String(c.telephone || c.phone || '').replace(/[^\d+]/g, '');
+const phone = String(c.telephone || c.phone || '').replace(/[^\d+]/g, '');
   const callBtn = document.getElementById('rbBtnCall');
   callBtn.onclick = () => {
     if (!phone) { showToast('Aucun numéro de téléphone sur cette fiche.'); return; }
     window.location.href = `tel:${phone}`;
   };
 
-  const bindAlertModal = (btnId, type, title, badge, badgeClass) => {
-  const el = document.getElementById(btnId);
-  if (!el) return;
-  el.onclick = () => {
-    setClientAlert(c.id, type);
-    appendStormEntry(c.id, { title, mode: 'Manuel', badge, badgeClass });
-    closeClientModal();
+  const closeModalSafely = () => {
+    try { closeClientModal(); } catch (_) {
+      document.getElementById('rbClientModal')?.classList.remove('open');
+    }
   };
+
+  const bindAlertModal = (btnId, type, title, badge, badgeClass) => {
+    const el = document.getElementById(btnId);
+    if (!el) return;
+    el.onclick = () => {
+      try { setClientAlert(c.id, type); } catch (e) { console.error(e); }
+      try { appendStormEntry(c.id, { title, mode: 'Manuel', badge, badgeClass }); } catch (e) { console.error(e); }
+      closeModalSafely();
+    };
+  };
+
+  bindAlertModal('rbBtnChar', 'char', 'Finition partielle — Obstacle : Char', 'Char', 'rb-badge-char');
+  bindAlertModal('rbBtnBac', 'poubelle', 'Finition partielle — Obstacle : Bacs', 'Bacs', 'rb-badge-bac');
+  bindAlertModal('rbBtnUnpaid', 'unpaid', 'Alerte : Pas payé', 'Impayé', 'rb-badge-fait');
+  bindAlertModal('rbBtnUrgence', 'urgence', 'Alerte : Urgence', 'Urgence', 'rb-badge-urgence');
+
+  document.getElementById('rbBtnDoneGPS').onclick = () => {
+    try { if (!doneIds.has(c.id)) toggleDoneTrip(c.id); } catch (e) { console.error(e); }
+    try { appendStormEntry(c.id, { title: 'Finition (Secours GPS)', mode: 'Manuel', badge: 'Finition', badgeClass: 'rb-badge-finition' }); } catch (e) { console.error(e); }
+    closeModalSafely();
+  };
+
+  document.getElementById('rbBtnPending').onclick = () => {
+    try { if (doneIds.has(c.id)) toggleDoneTrip(c.id); } catch (e) { console.error(e); }
+    try { if (alertsMap.has(String(c.id))) clearClientAlert(c.id); } catch (e) { console.error(e); }
+    try { appendStormEntry(c.id, { title: 'Remis en attente', mode: 'Manuel', badge: 'Attente', badgeClass: 'rb-badge-info' }); } catch (e) { console.error(e); }
+    closeModalSafely();
+  };
+
+  window.closeClientModal = function closeClientModal() {
+    activeModalClientId = null;
+    document.getElementById('rbClientModal').classList.remove('open');
+  };
+
+  document.getElementById('rbClientModal').addEventListener('click', closeClientModal);
 };
-
-bindAlertModal('rbBtnChar', 'char', 'Alerte : Char', 'Char', 'rb-badge-char');
-bindAlertModal('rbBtnBac', 'poubelle', 'Alerte : Bac', 'Bac', 'rb-badge-bac');
-bindAlertModal('rbBtnUnpaid', 'unpaid', 'Alerte : Pas payé', 'Impayé', 'rb-badge-fait');
-bindAlertModal('rbBtnUrgence', 'urgence', 'Alerte : Urgence', 'Urgence', 'rb-badge-urgence');
-
-document.getElementById('rbBtnDoneGPS').onclick = () => {
-  if (!doneIds.has(c.id)) toggleDoneTrip(c.id);
-  appendStormEntry(c.id, { title: 'Finition (Secours GPS)', mode: 'Manuel', badge: 'Finition', badgeClass: 'rb-badge-finition' });
-  closeClientModal();
-};
-
-document.getElementById('rbBtnPending').onclick = () => {
-  if (doneIds.has(c.id)) toggleDoneTrip(c.id);
-  if (alertsMap.has(String(c.id))) clearClientAlert(c.id);
-  appendStormEntry(c.id, { title: 'Remis en attente', mode: 'Manuel', badge: 'Attente', badgeClass: 'rb-badge-info' });
-  closeClientModal();
-};
-
-  renderModalHistory(c.id);
-  document.getElementById('rbClientModal').classList.add('open');
-};
-
-window.closeClientModal = function closeClientModal() {
-  activeModalClientId = null;
-  document.getElementById('rbClientModal').classList.remove('open');
-};
-
-document.getElementById('rbClientModal').addEventListener('click', closeClientModal);
 </script>
 <script>
 if ('serviceWorker' in navigator) {
@@ -2481,11 +2495,12 @@ async function keepScreenAwake() {
     if ('wakeLock' in navigator && document.visibilityState === 'visible') {
       wakeLock = await navigator.wakeLock.request('screen');
     }
-  } catch (e) {}
+  } catch (_) {}
 }
-document.addEventListener('visibilitychange', keepScreenAwake);
-keepScreenAwake();
-</script>
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') keepScreenAwake();
+});
+keepScreenAwake();</script>
 
 <script>
 (function () {
