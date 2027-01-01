@@ -251,7 +251,7 @@ table.summary-table tbody tr:hover { background: rgba(56, 189, 248, 0.12); curso
   100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(249,115,22,0); }
 }
 .marker-moving { animation: pulseMove 1.2s infinite; cursor: grab !important; }
-body.driver-mode .controls button:not(#btnGpsTrack):not(#btnDriverMode):not(#btnResetDone):not(#btnGravelQuick):not(#btnFinitionTracteur),
+body.driver-mode .controls button:not(#btnGpsTrack):not(#btnMapOnly):not(#btnDriverMode):not(#btnResetDone):not(#btnGravelQuick):not(#btnFinitionTracteur),
 body.driver-mode .btn-edit,
 body.driver-mode .btn-place,
 body.driver-mode .btn-validate,
@@ -912,7 +912,6 @@ pointer-events: none;
 }
 body.map-only header {
   padding: 6px 8px !important;
-}
   min-height: 44px !important;
   flex-wrap: nowrap !important;
   overflow: hidden !important;
@@ -927,7 +926,11 @@ body.map-only .controls {
   scrollbar-width: none;
 }
 body.map-only .controls::-webkit-scrollbar { display: none; }
-body.driver-mode.map-only #btnResetDone { display: none !important; }
+body.map-only #btnResetDone {
+  display: inline-flex !important;
+  align-items: center;
+  flex: 0 0 auto;
+}
 body:not(.driver-mode).map-only #btnResetDone {
   display: inline-flex !important;
   align-items: center;
