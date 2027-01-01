@@ -800,8 +800,9 @@ body.driver-mode #btnGlobalLock {
   gap: 8px;
   padding: 8px 12px;
   border-radius: 10px;
-  background: #16a34a;
-  color: #ffffff;
+  background: #16a34a !important;
+color: #ffffff !important;
+pointer-events: auto;
   font-weight: 700;
   border: 1px solid rgba(255, 255, 255, 0.22);
   cursor: pointer;
@@ -816,14 +817,24 @@ body.driver-mode #btnGlobalLock {
   color: #ffffff;
 }
 .btn-finition-tracteur.is-idle {
-  background: #334155;
-  border-color: #64748b;
-  color: #cbd5e1;
-  opacity: 0.85;
+  background: #334155 !important;
+border-color: #64748b !important;
+color: #cbd5e1 !important;
+opacity: 0.7 !important;
+cursor: not-allowed;
+pointer-events: none;
 }
 .btn-finition-tracteur.is-idle .finition-state-pill {
   background: rgba(15, 23, 42, 0.55);
   color: #94a3b8;
+}
+.btn-finition-tracteur:disabled {
+  background: #334155 !important;
+  border-color: #64748b !important;
+  color: #94a3b8 !important;
+  opacity: 0.7 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
 }
 .modal-passages-backdrop {
   position: fixed;
@@ -898,6 +909,42 @@ body.driver-mode #btnGlobalLock {
 .route-btn-choice.active {
   background: #16a34a;
   border-color: #4ade80;
+}
+body.map-only header {
+  padding: 6px 64px 6px 8px !important;
+  min-height: 44px !important;
+  flex-wrap: nowrap !important;
+  overflow: hidden !important;
+}
+body.map-only .controls {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  gap: 5px !important;
+  width: 100%;
+  scrollbar-width: none;
+}
+body.map-only .controls::-webkit-scrollbar { display: none; }
+body.driver-mode.map-only #btnResetDone { display: none !important; }
+body:not(.driver-mode).map-only #btnResetDone {
+  display: inline-flex !important;
+  align-items: center;
+  flex: 0 0 auto;
+}
+body.map-only .btn-historique,
+body.map-only .btn-finition-tracteur {
+  padding: 5px 9px !important;
+  font-size: 12px !important;
+  border-radius: 8px !important;
+  flex: 0 0 auto;
+}
+body.map-only .btn-finition-tracteur .finition-state-pill {
+  font-size: 10px !important;
+  padding: 1px 5px !important;
+}
+body.map-only .main {
+  height: calc(100dvh - 44px) !important;
 }
 </style>
 <link rel="manifest" href="manifest.json">
@@ -2318,8 +2365,8 @@ function initFirebaseSync() {
     });
 
 dbRef.child('finishingEnabled').on('value', (snap) => {
-      setFinishingButtonState(!!snap.val());
-    });
+  setFinishingButtonState(Boolean(snap.val()));
+});
   } catch (e) {
     if (syncEl) syncEl.textContent = 'Sync: local';
   }
@@ -2336,6 +2383,26 @@ function setFinishingButtonState(enabled) {
   btn.classList.toggle('is-idle', !active);
   btn.disabled = !active;
   btn.setAttribute('aria-disabled', String(!active));
+  btn.title = active
+    ? 'Finition active : choisir la route à terminer'
+    : 'Finition en attente : activée par l’admin';
+
+  if (badge) {
+    badge.textContent = active ? 'Actif' : 'En attente';
+  }
+}
+function setFinishingButtonState(enabled) {
+  const active = Boolean(enabled);
+  document.body.classList.toggle('finishing-active', active);
+
+  const btn = document.getElementById('btnFinitionTracteur');
+  const badge = document.getElementById('finitionStateBadge');
+  if (!btn) return;
+
+  btn.classList.toggle('is-idle', !active);
+  btn.disabled = !active;
+  btn.setAttribute('aria-disabled', String(!active));
+  btn.style.pointerEvents = active ? 'auto' : 'none';
   btn.title = active
     ? 'Finition active : choisir la route à terminer'
     : 'Finition en attente : activée par l’admin';
