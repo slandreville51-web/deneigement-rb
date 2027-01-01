@@ -911,7 +911,8 @@ pointer-events: none;
   border-color: #4ade80;
 }
 body.map-only header {
-  padding: 6px 64px 6px 8px !important;
+  padding: 6px 8px !important;
+}
   min-height: 44px !important;
   flex-wrap: nowrap !important;
   overflow: hidden !important;
@@ -2091,7 +2092,7 @@ function applyMapOnlyUI() {
   document.body.classList.toggle('map-only', mapOnly);
   const exitBtn = document.getElementById('btnExitMapOnly');
   const mapBtn = document.getElementById('btnMapOnly');
-  if (exitBtn) exitBtn.style.display = mapOnly ? 'block' : 'none';
+if (exitBtn) exitBtn.style.display = 'none';
   const centerBtn = document.getElementById('btnCenterGps');
   if (centerBtn) centerBtn.style.display = mapOnly ? 'block' : 'none';
   if (mapBtn) mapBtn.textContent = mapOnly ? '☰ Menus' : '🗺️ Carte seule';
@@ -2383,6 +2384,7 @@ function setFinishingButtonState(enabled) {
   btn.classList.toggle('is-idle', !active);
   btn.disabled = !active;
   btn.setAttribute('aria-disabled', String(!active));
+  btn.style.pointerEvents = active ? 'auto' : 'none';
   btn.title = active
     ? 'Finition active : choisir la route à terminer'
     : 'Finition en attente : activée par l’admin';
@@ -3143,6 +3145,7 @@ function executeFinitionSend() {
   if (dbRef) {
     dbRef.child('doneIds').remove();
     dbRef.child('finishingEnabled').set(true);
+setFinishingButtonState(true);
   }
 
   localStorage.removeItem('rb_completed_passes');
@@ -3167,6 +3170,7 @@ function executeEndStormReset() {
   saveClosedObstacleLocal();
 
   if (dbRef) dbRef.child('finishingEnabled').set(false);
+setFinishingButtonState(false);
   localStorage.removeItem('rb_completed_passes');
 
   updatePassagesModalUI();
