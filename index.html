@@ -2297,7 +2297,8 @@ function initFirebaseSync() {
         syncPassStateLocal();
       }
     });
-dbRef.child('finishingEnabled').on('value', (snap) => {
+
+    dbRef.child('finishingEnabled').on('value', (snap) => {
       const enabled = !!snap.val();
       const btn = document.getElementById('btnFinitionTracteur');
       if (btn) {
@@ -2307,8 +2308,7 @@ dbRef.child('finishingEnabled').on('value', (snap) => {
   } catch (e) {
     if (syncEl) syncEl.textContent = 'Sync: local';
   }
-}
-  
+}  
 function syncDoneToFirebase(id, isDone) {
   if (!dbRef) return;
   dbRef.child('doneIds').child(String(id)).set(isDone ? { by: currentDriver || 'Chauffeur', ts: Date.now() } : null);
