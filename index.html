@@ -3048,17 +3048,6 @@ function executeFinitionSend() {
   render();
   showToast("Finition activée et passages remis à zéro ✓");
 }
-
-  if (dbRef) dbRef.child('finishingEnabled').set(true);
-
-  const completedPasses = JSON.parse(localStorage.getItem('rb_completed_passes') || '{}');
-  completedPasses.finition = true;
-  localStorage.setItem('rb_completed_passes', JSON.stringify(completedPasses));
-
-  updatePassagesModalUI();
-  showToast("Bouton Finition envoyé aux tracteurs ✓");
-}
-
 function executeBordageOnly() {
   showToast("Mode bordage seulement activé");
   closePassagesModal();
