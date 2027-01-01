@@ -2300,7 +2300,9 @@ function initFirebaseSync() {
 dbRef.child('finishingEnabled').on('value', (snap) => {
       const enabled = !!snap.val();
       const btn = document.getElementById('btnFinitionTracteur');
-      if (btn) btn.style.display = enabled ? 'inline-flex' : 'none';
+      if (btn) {
+        btn.style.setProperty('display', enabled ? 'inline-flex' : 'none', 'important');
+      }
     });
   } catch (e) {
     if (syncEl) syncEl.textContent = 'Sync: local';
@@ -3019,7 +3021,7 @@ function executePassageReset(passNum) {
 }
 
 function executeFinitionSend() {
-  if (!confirm("Activer le bouton vert Finition sur tous les tracteurs et verrouiller cette étape ?")) return;
+  if (!confirm("Activer Finition sur les tracteurs et remettre les passages 1 à 6 à zéro ?")) return;
 
   clients.forEach(c => {
     if (doneIds.has(c.id)) {
@@ -3032,6 +3034,20 @@ function executeFinitionSend() {
       });
     }
   });
+
+  doneIds.clear();
+  dwellTracker.clear();
+  saveDoneIds();
+  if (dbRef) {
+    dbRef.child('doneIds').remove();
+    dbRef.child('finishingEnabled').set(true);
+  }
+
+  localStorage.removeItem('rb_completed_passes');
+  updatePassagesModalUI();
+  render();
+  showToast("Finition activée et passages remis à zéro ✓");
+}
 
   if (dbRef) dbRef.child('finishingEnabled').set(true);
 
