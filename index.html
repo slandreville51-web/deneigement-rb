@@ -2470,51 +2470,6 @@ keepScreenAwake();
 
 <script>
 (function () {
-  function forcerBoutonGravier() {
-    let btn = document.getElementById('btnGravelQuick');
-    if (!btn) {
-      btn = document.createElement('button');
-      btn.id = 'btnGravelQuick';
-      btn.type = 'button';
-      btn.textContent = 'Toutes / Gravier';
-      btn.onclick = function () {
-        if (typeof toggleGravelQuick === 'function') {
-          toggleGravelQuick();
-          return;
-        }
-        const sel = document.getElementById('surfaceFilter');
-        if (!sel) return;
-        const isGravel = sel.value === 'Gravier';
-        sel.value = isGravel ? 'ALL' : 'Gravier';
-        sel.dispatchEvent(new Event('change', { bubbles: true }));
-        if (typeof render === 'function') render();
-        btn.textContent = isGravel ? 'Toutes / Gravier' : 'Gravier seulement';
-      };
-      document.body.appendChild(btn);
-    }
-
-    const enModeChauffeur = document.body.classList.contains('driver-mode');
-    if (enModeChauffeur) {
-      btn.style.setProperty('display', 'inline-flex', 'important');
-      btn.style.setProperty('align-items', 'center', 'important');
-      btn.style.setProperty('position', 'fixed', 'important');
-      btn.style.setProperty('top', '68px', 'important');
-      btn.style.setProperty('right', '12px', 'important');
-      btn.style.setProperty('z-index', '2500', 'important');
-    } else {
-      // En mode admin : on le laisse dans la barre normale, sans chevaucher
-      btn.style.removeProperty('position');
-      btn.style.removeProperty('top');
-      btn.style.removeProperty('right');
-      btn.style.removeProperty('z-index');
-    }
-  }
-  forcerBoutonGravier();
-  setInterval(forcerBoutonGravier, 500);
-})();
-</script>
-<script>
-(function () {
   async function autoImportPointsJson() {
     try {
       const res = await fetch('./points.json?v=' + Date.now(), { cache: 'no-store' });
