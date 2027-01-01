@@ -804,6 +804,9 @@ body.driver-mode #btnGlobalLock {
       <button type="button" class="rb-btn rb-btn-urgence" id="rbBtnUrgence">🚨 URGENCE</button>
       <button type="button" class="rb-btn rb-btn-call" id="rbBtnCall">📞 APPELER CLIENT</button>
       <button type="button" class="rb-btn rb-btn-reset" id="rbBtnPending">↺ REMETTRE EN ATTENTE</button>
+<button type="button" class="rb-btn rb-btn-close-final" id="rbBtnCloseFinal" style="grid-column: 1 / -1; background:#334155;">
+  🔒 Clôturer (Obstacle persistant)
+</button>
       <button type="button" class="rb-btn rb-btn-call" style="grid-column: 1 / -1;" id="rbBtnSeasonHistory">
         📜 HISTORIQUE SAISON (PAGE COMPLÈTE)
       </button>
@@ -1972,7 +1975,9 @@ function initFirebaseSync() {
       const val = snap.val() || {};
       alertsMap = new Map(Object.entries(val));
       saveAlertsLocal();
-      render();
+      if (activeModalClientId == null) {
+        render();
+      }
     });
 
     dbRef.child('fleet').on('value', (snap) => {
@@ -2331,7 +2336,10 @@ function writeClientPassState(clientId, nextState) {
     });
   }
 }
-
+function formatPassLabel(passNumber, isFinish) {
+  if (isFinish) return 'Finition';
+  return `Passage ${passNumber || 1}`;
+}
 function prepareHistoryPass(clientId, isFinish = false) {
   const key = String(clientId);
   const now = Date.now();
@@ -2482,7 +2490,38 @@ window.openClientModal = function openClientModal(id) {
       closeNow();
     };
   }
-
+const closeFinalBtn = document.getElementById('rbBtnCloseFinal');
+  if (closeFinalBtn) {
+    closeFinalBtn.onclick = (e) => {
+      if (e) e.stopPropagation();
+      const alertObj = alertsMap.get(String(c.id));
+      const reason = alertObj && alertObj.type === 'poubelle'
+        ? 'Fin définitive — Obstacle persistant (Bacs restés)'
+        : 'Fin définitive — Obstacle persistant (Char toujours là)';
+      try {
+        if (!doneIds.has(c.id)) toggleDoneTrip(c.id);
+      } catch (err) {
+        console.error('toggleDoneTrip:', err);
+      }
+      try {
+        if (alertsMap.has(String(c.id))) clearClientAlert(c.id);
+      } catch (err) {
+        console.error('clearClientAlert:', err);
+      }
+      try {
+        appendStormEntry(c.id, {
+          title: reason,
+          mode: 'Manuel',
+          badge: 'Clos (obstacle)',
+          badgeClass: 'rb-badge-finition',
+          isFinish: true
+        });
+      } catch (err) {
+        console.error('appendStormEntry:', err);
+      }
+      closeNow();
+    };
+  }
   renderModalHistory(c.id);
   document.getElementById('rbClientModal').classList.add('open');
 };
