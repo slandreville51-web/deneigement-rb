@@ -900,6 +900,23 @@ body.finishing-active #btnFinitionTracteur {
   z-index: 2500 !important;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5) !important;
 }
+/* Bouton Finition : flottant en bas à gauche (cellulaire + ordinateur) */
+#btnFinitionTracteur {
+  position: fixed !important;
+  left: max(12px, env(safe-area-inset-left)) !important;
+  bottom: max(18px, env(safe-area-inset-bottom)) !important;
+  top: auto !important;
+  right: auto !important;
+  margin-left: 0 !important;
+  z-index: 2500 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5) !important;
+}
+
+body.finishing-active #btnFinitionTracteur {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f172a">
