@@ -771,6 +771,120 @@ body.driver-mode #btnGlobalLock {
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
   display: block;
 }
+.btn-pass-action {
+  background: #2563eb;
+  border: none;
+  border-radius: 6px;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.btn-pass-action:hover { background: #1d4ed8; }
+
+.btn-pass-finition {
+  background: #16a34a;
+  border: none;
+  border-radius: 6px;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.btn-pass-finition:hover { background: #15803d; }
+.btn-finition-tracteur {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: #16a34a;
+  color: #FFFFFF;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-finition-tracteur:hover { background: #15803d; }
+
+.modal-passages-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  background: rgba(15, 23, 42, 0.85);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-passages-sheet {
+  width: 100%;
+  max-width: 460px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+.pass-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.pass-row.disabled {
+  opacity: 0.45;
+  background: #161e2b;
+  pointer-events: none;
+}
+.pass-title { font-weight: 700; font-size: 14px; }
+.pass-sub { font-size: 11px; color: #94a3b8; }
+.pass-done-badge { color: #10b981; font-weight: 700; font-size: 12px; white-space: nowrap; }
+
+.btn-reset-storm {
+  width: 100%;
+  background: #b91c1c;
+  border: 1px solid #ef4444;
+  color: white;
+  font-weight: 800;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  cursor: pointer;
+  margin: 12px 0 6px;
+}
+.btn-reset-storm:hover { background: #991b1b; }
+
+.route-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+}
+.route-btn-choice {
+  background: #334155;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  color: white;
+  font-weight: 800;
+  font-size: 16px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.route-btn-choice:hover, .route-btn-choice.active {
+  background: #16a34a;
+  border-color: #4ade80;
+}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f172a">
@@ -805,9 +919,7 @@ body.driver-mode #btnGlobalLock {
     <button id="btnGlobalLock" type="button" onclick="toggleGlobalLock()" style="background:#334155;color:#fff;font-weight:600;height:28px;padding:5px 9px;font-size:12px;">🔓 Déverrouiller tout</button>
     <button id="btnGravelQuick" class="gravel-quick-btn" type="button" onclick="toggleGravelQuick()">Toutes / Gravier</button>
   <a href="./historique.html" id="btnHistorique" class="btn-historique" aria-label="Ouvrir l'historique par adresse">Historique</a>
-</div>
-</header>
-
+<button id="btnFinitionTracteur" class="btn-finition-tracteur" type="button" style="display:none; margin-left:auto;" onclick="openTractorRouteModal()">✅ Finition <span id="currentRouteFinitionBadge"></span></button>
 <div class="main">
   <aside class="sidebar">
     <div class="stats">
@@ -2004,13 +2116,7 @@ document.getElementById('btnDriverMode').onclick = () => {
   }
 };
 document.getElementById('btnResetDone').onclick = () => {
-  if (!confirm('Réinitialiser toutes les coches FAIT de la tournée ?')) return;
-  doneIds.clear();
-  dwellTracker.clear();
-  saveDoneIds();
-  if (dbRef) dbRef.child('doneIds').remove();
-  render();
-  showToast("Coches FAIT réinitialisées pour toute l'équipe.");
+  openPassagesModal();
 };
 
 document.getElementById('btnClearFleet').onclick = () => {
@@ -2188,6 +2294,11 @@ function initFirebaseSync() {
         passStateCache = val;
         syncPassStateLocal();
       }
+    });
+dbRef.child('finishingEnabled').on('value', (snap) => {
+      const enabled = !!snap.val();
+      const btn = document.getElementById('btnFinitionTracteur');
+      if (btn) btn.style.display = enabled ? 'inline-flex' : 'none';
     });
   } catch (e) {
     if (syncEl) syncEl.textContent = 'Sync: local';
@@ -2815,6 +2926,206 @@ window.closeClientModal = function closeClientModal() {
 };
 
 document.getElementById('rbClientModal').addEventListener('click', closeClientModal);
+let currentTractorRoute = localStorage.getItem('tractor_finition_route') || '';
+
+function openPassagesModal() {
+  if (driverMode) {
+    showToast("Action réservée au mode administrateur.");
+    return;
+  }
+  updatePassagesModalUI();
+  const modal = document.getElementById('modalPassagesAdmin');
+  if (modal) modal.style.display = 'flex';
+}
+
+function closePassagesModal() {
+  const modal = document.getElementById('modalPassagesAdmin');
+  if (modal) modal.style.display = 'none';
+}
+
+function updatePassagesModalUI() {
+  const completedPasses = JSON.parse(localStorage.getItem('rb_completed_passes') || '{}');
+
+  for (let i = 1; i <= 6; i++) {
+    const row = document.getElementById(`passRow${i}`);
+    if (!row) continue;
+    const btn = row.querySelector('button');
+    if (completedPasses[i]) {
+      row.classList.add('disabled');
+      if (btn) btn.style.display = 'none';
+      if (!row.querySelector('.pass-done-badge')) {
+        const badge = document.createElement('span');
+        badge.className = 'pass-done-badge';
+        badge.textContent = '✓ Envoyé';
+        row.appendChild(badge);
+      }
+    } else {
+      row.classList.remove('disabled');
+      if (btn) btn.style.display = 'block';
+      const badge = row.querySelector('.pass-done-badge');
+      if (badge) badge.remove();
+    }
+  }
+
+  const finRow = document.getElementById('passRowFinition');
+  if (finRow) {
+    const finBtn = finRow.querySelector('button');
+    if (completedPasses.finition) {
+      finRow.classList.add('disabled');
+      if (finBtn) finBtn.style.display = 'none';
+      if (!finRow.querySelector('.pass-done-badge')) {
+        const badge = document.createElement('span');
+        badge.className = 'pass-done-badge';
+        badge.textContent = '✓ Envoyé';
+        finRow.appendChild(badge);
+      }
+    } else {
+      finRow.classList.remove('disabled');
+      if (finBtn) finBtn.style.display = 'block';
+      const badge = finRow.querySelector('.pass-done-badge');
+      if (badge) badge.remove();
+    }
+  }
+}
+
+function executePassageReset(passNum) {
+  if (!confirm(`Confirmer le ${passNum}e passage ? Les points FAIT repasseront à bleu et seront archivés.`)) return;
+
+  clients.forEach(c => {
+    if (doneIds.has(c.id)) {
+      appendStormEntry(c.id, {
+        title: `Passage ${passNum}`,
+        mode: 'Automatique',
+        badge: `Passage ${passNum}`,
+        badgeClass: 'rb-badge-fait'
+      });
+    }
+  });
+
+  doneIds.clear();
+  dwellTracker.clear();
+  saveDoneIds();
+  if (dbRef) dbRef.child('doneIds').remove();
+
+  const completedPasses = JSON.parse(localStorage.getItem('rb_completed_passes') || '{}');
+  completedPasses[passNum] = true;
+  localStorage.setItem('rb_completed_passes', JSON.stringify(completedPasses));
+
+  updatePassagesModalUI();
+  render();
+  showToast(`Passage ${passNum} archivé et verrouillé ✓`);
+}
+
+function executeFinitionSend() {
+  if (!confirm("Activer le bouton vert Finition sur tous les tracteurs et verrouiller cette étape ?")) return;
+
+  clients.forEach(c => {
+    if (doneIds.has(c.id)) {
+      appendStormEntry(c.id, {
+        title: 'Passage Finition',
+        mode: 'Automatique',
+        badge: 'Finition',
+        badgeClass: 'rb-badge-finition',
+        isFinish: true
+      });
+    }
+  });
+
+  if (dbRef) dbRef.child('finishingEnabled').set(true);
+
+  const completedPasses = JSON.parse(localStorage.getItem('rb_completed_passes') || '{}');
+  completedPasses.finition = true;
+  localStorage.setItem('rb_completed_passes', JSON.stringify(completedPasses));
+
+  updatePassagesModalUI();
+  showToast("Bouton Finition envoyé aux tracteurs ✓");
+}
+
+function executeBordageOnly() {
+  showToast("Mode bordage seulement activé");
+  closePassagesModal();
+}
+
+function executeEndStormReset() {
+  if (!confirm("🚨 FIN DE TEMPÊTE : efface tous les FAIT et les pastilles STOP, retire Finition des tracteurs, débloque 1–6 et Finition. Les impayés ne sont PAS touchés.")) return;
+
+  doneIds.clear();
+  dwellTracker.clear();
+  saveDoneIds();
+  if (dbRef) dbRef.child('doneIds').remove();
+
+  closedObstacleIds.clear();
+  saveClosedObstacleLocal();
+
+  if (dbRef) dbRef.child('finishingEnabled').set(false);
+  localStorage.removeItem('rb_completed_passes');
+
+  updatePassagesModalUI();
+  closePassagesModal();
+  render();
+  showToast("Tempête close : tout est réinitialisé (impayés conservés) ❄️", 4000);
+}
+
+function openTractorRouteModal() {
+  const modal = document.getElementById('modalTractorRoute');
+  if (modal) modal.style.display = 'flex';
+  updateTractorRouteModalUI();
+}
+
+function closeTractorRouteModal() {
+  const modal = document.getElementById('modalTractorRoute');
+  if (modal) modal.style.display = 'none';
+}
+
+function updateTractorRouteModalUI() {
+  ['A', 'B', 'C', 'D', 'E'].forEach(r => {
+    const btn = document.getElementById(`routeBtn${r}`);
+    if (btn) btn.classList.toggle('active', currentTractorRoute === `Route ${r}`);
+  });
+
+  const textEl = document.getElementById('tractorRouteText');
+  const sectorEndContainer = document.getElementById('sectorEndContainer');
+  const badge = document.getElementById('currentRouteFinitionBadge');
+
+  if (currentTractorRoute) {
+    if (textEl) textEl.textContent = `En cours de finition : ${currentTractorRoute}`;
+    if (sectorEndContainer) sectorEndContainer.style.display = 'flex';
+    if (badge) badge.textContent = `(${currentTractorRoute.split(' ')[1]})`;
+  } else {
+    if (textEl) textEl.textContent = "Quelle route terminez-vous ?";
+    if (sectorEndContainer) sectorEndContainer.style.display = 'none';
+    if (badge) badge.textContent = '';
+  }
+}
+
+function setTractorFinitionRoute(routeStr) {
+  currentTractorRoute = routeStr;
+  localStorage.setItem('tractor_finition_route', routeStr);
+  updateTractorRouteModalUI();
+  showToast(`Finition sélectionnée : ${routeStr}`);
+}
+
+function triggerSectorEndPrompt() {
+  const choice = confirm(`🏁 Fin de secteur pour la ${currentTractorRoute} !\n\nAllez-vous dans une autre route ?\n\nCliquez sur "OK" pour choisir une autre route ou "Annuler" pour terminer.`);
+  currentTractorRoute = '';
+  localStorage.removeItem('tractor_finition_route');
+  updateTractorRouteModalUI();
+  if (!choice) {
+    closeTractorRouteModal();
+    showToast("Secteur terminé.");
+  }
+}
+
+window.openPassagesModal = openPassagesModal;
+window.closePassagesModal = closePassagesModal;
+window.executePassageReset = executePassageReset;
+window.executeFinitionSend = executeFinitionSend;
+window.executeBordageOnly = executeBordageOnly;
+window.executeEndStormReset = executeEndStormReset;
+window.openTractorRouteModal = openTractorRouteModal;
+window.closeTractorRouteModal = closeTractorRouteModal;
+window.setTractorFinitionRoute = setTractorFinitionRoute;
+window.triggerSectorEndPrompt = triggerSectorEndPrompt;
 </script>
 <script>
 if ('serviceWorker' in navigator) {
@@ -2859,5 +3170,28 @@ keepScreenAwake();
   });
 })();
 </script>
+<!-- Modal Chauffeur : Choix Route Finition -->
+<div class="modal-passages-backdrop" id="modalTractorRoute" onclick="closeTractorRouteModal()">
+  <div class="modal-passages-sheet" onclick="event.stopPropagation()">
+    <h3 style="margin:0 0 6px 0; font-size:17px; color:#4ade80; text-align:center;">🚜 Finition de secteur</h3>
+    <div id="tractorRouteText" style="font-size:13px; color:#cbd5e1; text-align:center; margin-bottom:12px;">Quelle route terminez-vous ?</div>
+
+    <div class="route-selector-grid">
+      <button class="route-btn-choice" id="routeBtnA" onclick="setTractorFinitionRoute('Route A')">A</button>
+      <button class="route-btn-choice" id="routeBtnB" onclick="setTractorFinitionRoute('Route B')">B</button>
+      <button class="route-btn-choice" id="routeBtnC" onclick="setTractorFinitionRoute('Route C')">C</button>
+      <button class="route-btn-choice" id="routeBtnD" onclick="setTractorFinitionRoute('Route D')">D</button>
+      <button class="route-btn-choice" id="routeBtnE" onclick="setTractorFinitionRoute('Route E')">E</button>
+    </div>
+
+    <div id="sectorEndContainer" style="display:none; flex-direction:column; gap:8px; margin-top:10px;">
+      <button type="button" style="width:100%; padding:12px; background:#ea580c; border:none; border-radius:8px; color:white; font-weight:800; font-size:14px;" onclick="triggerSectorEndPrompt()">
+        🏁 Fin de secteur
+      </button>
+    </div>
+
+    <button type="button" style="width:100%; padding:8px; background:#334155; border:none; border-radius:8px; color:white; font-weight:700; margin-top:14px;" onclick="closeTractorRouteModal()">Fermer</button>
+  </div>
+</div>
 </body>
 </html>
