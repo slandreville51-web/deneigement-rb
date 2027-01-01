@@ -483,9 +483,6 @@ body.driver-mode #btnGlobalLock {
 .rb-btn-call { background: #475569; text-transform: none; font-size: 15px; }
 .rb-btn-reset { background: #475569; text-transform: none; font-size: 15px; }
 
-<button type="button" class="rb-btn rb-btn-call" style="grid-column: 1 / -1;" id="rbBtnSeasonHistory">
-  📜 HISTORIQUE SAISON (PAGE COMPLÈTE)
-</button>
 .rb-history-card {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
@@ -691,6 +688,7 @@ body.driver-mode #btnGlobalLock {
       <button type="button" class="driver-choice-btn" onclick="selectDriver('Félix')">🚜 Félix</button>
       <button type="button" class="driver-choice-btn" onclick="selectDriver('Benoit')">🚜 Benoit</button>
       <button type="button" class="driver-choice-btn" style="grid-column:1 / -1;background:#0284c7;color:#fff;" onclick="selectDriver('Sylvain')">🚜 Sylvain</button>
+<button type="button" class="driver-choice-btn" style="grid-column:1 / -1;background:#334155;border-color:#94a3b8;color:#fff;" onclick="selectTempDriver()">👤 Autre chauffeur (remplaçant)</button>
     </div>
   </div>
 </div>
@@ -720,7 +718,13 @@ body.driver-mode #btnGlobalLock {
       <button type="button" class="rb-btn rb-btn-urgence" id="rbBtnUrgence">🚨 URGENCE</button>
       <button type="button" class="rb-btn rb-btn-call" id="rbBtnCall">📞 APPELER CLIENT</button>
       <button type="button" class="rb-btn rb-btn-reset" id="rbBtnPending">↺ REMETTRE EN ATTENTE</button>
+    <button type="button" class="rb-btn rb-btn-call" id="rbBtnCall">📞 APPELER CLIENT</button>
+      <button type="button" class="rb-btn rb-btn-reset" id="rbBtnPending">↺ REMETTRE EN ATTENTE</button>
+      <button type="button" class="rb-btn rb-btn-call" style="grid-column: 1 / -1;" id="rbBtnSeasonHistory">
+        📜 HISTORIQUE SAISON (PAGE COMPLÈTE)
+      </button>
     </div>
+</div>
 
     <div class="rb-history-card">
       <div class="rb-history-head">
@@ -1668,7 +1672,7 @@ function toggleGpsTracking() {
       const { latitude: lat, longitude: lng, accuracy } = pos.coords;
       lastGpsFix = { lat, lng, accuracy, ts: Date.now() };
       pushFleetPosition(lastGpsFix);
-      evaluateAutoDwell(lat, lng);
+      evaluateAutoDwell(lat, lng, accuracy);
       if (!userGpsMarker) {
         const myColor = getDriverColor(currentDriver);
         const tractorIcon = makeTractorIcon(myColor);
@@ -1851,6 +1855,14 @@ function selectDriver(name) {
   if (lastGpsFix) pushFleetPosition(lastGpsFix);
 }
 
+function selectTempDriver() {
+  const raw = prompt('Prénom du chauffeur remplaçant :');
+  if (!raw || !raw.trim()) return;
+  const cleanName = raw.trim().slice(0, 20);
+  selectDriver(`Remp. - ${cleanName}`);
+}
+window.selectTempDriver = selectTempDriver;
+
 function initFirebaseSync() {
   const syncEl = document.getElementById('syncStatus');
   try {
@@ -1881,10 +1893,61 @@ function initFirebaseSync() {
     dbRef.child('fleet').on('value', (snap) => {
       renderFleetMarkers(snap.val() || {});
     });
+
+    passStateRef = dbRef.child('passState');
+    passStateRef.on('value', (snap) => {
+      const val = snap.val();
+      if (val && typeof val === 'object') {
+        passStateCache = val;
+        syncPassStateLocal();
+      }
+    });
   } catch (e) {
     if (syncEl) syncEl.textContent = 'Sync: local';
   }
 }
+  const syncEl = document.getElementById('syncStatus');
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    const db = firebase.database();
+    dbRef = db.ref('ndp_2026_27');
+
+    db.ref('.info/connected').on('value', (snap) => {
+      if (syncEl) syncEl.textContent = snap.val() ? 'Sync: en ligne' : 'Sync: hors ligne';
+    });
+
+    dbRef.child('doneIds').on('value', (snap) => {
+      const val = snap.val();
+      doneIds = (val && typeof val === 'object')
+        ? new Set(Object.keys(val).filter(k => val[k]).map(Number))
+        : new Set();
+      saveDoneIds();
+      render();
+    });
+
+    dbRef.child('alerts').on('value', (snap) => {
+      const val = snap.val() || {};
+     alertsMap = new Map(Object.entries(val));
+      saveAlertsLocal();
+      render();
+    });
+
+    dbRef.child('fleet').on('value', (snap) => {
+      renderFleetMarkers(snap.val() || {});
+    });
+
+    passStateRef = dbRef.child('passState');
+    passStateRef.on('value', (snap) => {
+      const val = snap.val();
+      if (val && typeof val === 'object') {
+        passStateCache = val;
+        syncPassStateLocal();
+      }
+    });
+  } catch (e) {
+    if (syncEl) syncEl.textContent = 'Sync: local';
+  }
+
 
 function syncDoneToFirebase(id, isDone) {
   if (!dbRef) return;
@@ -1984,9 +2047,11 @@ function renderFleetMarkers(fleet) {
     if (!keptKeys.has(key)) { map.removeLayer(mk); fleetMarkers.delete(key); }
   });
 }
+const MAX_AUTO_ACCURACY_M = 20;
 
-function evaluateAutoDwell(lat, lng) {
+function evaluateAutoDwell(lat, lng, accuracy = 999) {
   if (!driverMode) return;
+  if (!Number.isFinite(accuracy) || accuracy > MAX_AUTO_ACCURACY_M) return;
   const now = Date.now();
   for (const c of clients) {
     if (c.lat == null || c.lng == null || c.suspendu === 'oui') continue;
@@ -2018,7 +2083,6 @@ function evaluateAutoDwell(lat, lng) {
     }
   }
 }
-
 window.toggleDoneTrip = toggleDoneTrip;
 window.selectDriver = selectDriver;
 window.setClientAlert = setClientAlert;
@@ -2195,29 +2259,55 @@ function savePassState(state) {
   } catch (_) {}
 }
 
-function formatPassLabel(count, isFinish = false) {
-  if (isFinish) return 'finition';
-  if (count === 1) return '1er passage';
-  return `${count}e passage`;
+let passStateCache = loadPassState();
+let passStateRef = null;
+
+function syncPassStateLocal() {
+  savePassState(passStateCache);
+}
+
+function getClientPassState(clientId) {
+  const key = String(clientId);
+  const st = passStateCache[key] || {};
+  return {
+    count: Number(st.count || 0),
+    blockUntil: Number(st.blockUntil || 0),
+    finished: Boolean(st.finished),
+    updatedBy: st.updatedBy || '',
+    updatedAt: Number(st.updatedAt || 0)
+  };
+}
+
+function writeClientPassState(clientId, nextState) {
+  const key = String(clientId);
+  passStateCache[key] = nextState;
+  syncPassStateLocal();
+  if (passStateRef) {
+    passStateRef.child(key).set(nextState, (err) => {
+      if (err) console.warn('Firebase passState set error:', key, err);
+    });
+  }
 }
 
 function prepareHistoryPass(clientId, isFinish = false) {
   const key = String(clientId);
   const now = Date.now();
-  const state = loadPassState();
-  const current = state[key] || { count: 0, blockUntil: 0, finished: false };
+  const current = getClientPassState(key);
 
-  if (!isFinish && now < Number(current.blockUntil || 0)) {
+  if (!isFinish && now < current.blockUntil) {
     return null;
   }
 
-  const nextCount = isFinish ? current.count : (current.count || 0) + 1;
-  state[key] = {
+  const nextCount = isFinish ? current.count : current.count + 1;
+  const nextState = {
     count: nextCount,
     blockUntil: now + PASS_COOLDOWN_MS,
-    finished: Boolean(isFinish)
+    finished: Boolean(isFinish),
+    updatedBy: currentDriver || 'Chauffeur',
+    updatedAt: now
   };
-  savePassState(state);
+
+  writeClientPassState(key, nextState);
 
   return {
     passNumber: nextCount,
@@ -2227,20 +2317,34 @@ function prepareHistoryPass(clientId, isFinish = false) {
 
 function resetClientPassLock(clientId) {
   const key = String(clientId);
-  const state = loadPassState();
-  if (!state[key]) return;
-  state[key].blockUntil = 0;
-  state[key].finished = false;
-  savePassState(state);
+  const current = getClientPassState(key);
+  writeClientPassState(key, {
+    ...current,
+    blockUntil: 0,
+    finished: false,
+    updatedBy: currentDriver || 'Admin',
+    updatedAt: Date.now()
+  });
 }
 
 function resetAllPassLocks() {
-  const state = loadPassState();
-  Object.keys(state).forEach(key => {
-    state[key].blockUntil = 0;
-    state[key].finished = false;
+  const now = Date.now();
+  Object.keys(passStateCache).forEach((key) => {
+    const current = getClientPassState(key);
+    passStateCache[key] = {
+      ...current,
+      blockUntil: 0,
+      finished: false,
+      updatedBy: currentDriver || 'Admin',
+      updatedAt: now
+    };
   });
-  savePassState(state);
+  syncPassStateLocal();
+  if (passStateRef) {
+    passStateRef.set(passStateCache, (err) => {
+      if (err) console.warn('Firebase passState reset error:', err);
+    });
+  }
 }
 
 window.openClientModal = function openClientModal(id) {
@@ -2337,42 +2441,7 @@ async function keepScreenAwake() {
 document.addEventListener('visibilitychange', keepScreenAwake);
 keepScreenAwake();
 </script>
-<script>
-(function () {
-  function forcerBoutonGravier() {
-    let btn = document.getElementById('btnGravelQuick');
-    if (!btn) {
-      btn = document.createElement('button');
-      btn.id = 'btnGravelQuick';
-      btn.type = 'button';
-      btn.textContent = 'Toutes / Gravier';
-      btn.onclick = function () {
-        if (typeof toggleGravelQuick === 'function') {
-          toggleGravelQuick();
-          return;
-        }
-        const sel = document.getElementById('surfaceFilter');
-        if (!sel) return;
-        const isGravel = sel.value === 'Gravier';
-        sel.value = isGravel ? 'ALL' : 'Gravier';
-        sel.dispatchEvent(new Event('change', { bubbles: true }));
-        if (typeof render === 'function') render();
-        btn.textContent = isGravel ? 'Toutes / Gravier' : 'Gravier seulement';
-      };
-      document.body.appendChild(btn);
-    }
-    btn.className = 'gravel-quick-btn';
-    btn.style.setProperty('display', 'inline-flex', 'important');
-    btn.style.setProperty('align-items', 'center', 'important');
-    btn.style.setProperty('position', 'fixed', 'important');
-    btn.style.setProperty('top', '68px', 'important');
-    btn.style.setProperty('right', '12px', 'important');
-    btn.style.setProperty('z-index', '2500', 'important');
-  }
-  forcerBoutonGravier();
-  setInterval(forcerBoutonGravier, 500);
-})();
-</script>
+
 <script>
 (function () {
   function forcerBoutonGravier() {
