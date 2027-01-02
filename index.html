@@ -3388,9 +3388,9 @@ keepScreenAwake();
     }
   }, true);
 
-  // Double sécurité : réécoute finishingEnabled dès que Firebase est prêt
-  function attachFinitionSync() {
+  function attachRealtimeExtras() {
     if (typeof dbRef !== 'undefined' && dbRef) {
+      // 1) Synchro temps réel du bouton Finition
       dbRef.child('finishingEnabled').on('value', (snap) => {
         const val = snap.val();
         const enabled = val === true || val === 'true' || val === 1;
@@ -3398,12 +3398,36 @@ keepScreenAwake();
           setFinishingButtonState(enabled);
         }
       });
+
+      // 2) Charge et fusionne l'historique depuis Firebase (empêche d'écraser les jours précédents)
+      dbRef.child('history').on('value', (snap) => {
+        const remote = snap.val();
+        if (!remote || typeof remote !== 'object') return;
+        Object.entries(remote).forEach(([key, arr]) => {
+          if (!Array.isArray(arr)) return;
+          const localArr = stormHistoryMap.get(String(key)) || [];
+          const seen = new Set();
+          const merged = [];
+          [...arr, ...localArr].forEach((entry) => {
+            if (!entry) return;
+            const sig = `${entry.ts || ''}_${entry.title || ''}_${entry.by || ''}`;
+            if (!seen.has(sig)) {
+              seen.add(sig);
+              merged.push(entry);
+            }
+          });
+          merged.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+          stormHistoryMap.set(String(key), merged.slice(0, 500));
+        });
+        if (typeof saveStormHistoryLocal === 'function') {
+          saveStormHistoryLocal();
+        }
+      });
     } else {
-      setTimeout(attachFinitionSync, 400);
+      setTimeout(attachRealtimeExtras, 400);
     }
   }
-  attachFinitionSync();
+  attachRealtimeExtras();
 })();
-</script>
-</body>
+</script></body>
 </html>
