@@ -2367,8 +2367,9 @@ function initFirebaseSync() {
       }
     });
 
-    dbRef.child('finishingEnabled').on('value', (snap) => {
-      const enabled = Boolean(snap.val());
+ dbRef.child('finishingEnabled').on('value', (snap) => {
+      const val = snap.val();
+      const enabled = val === true || val === 'true' || val === 1;
       setFinishingButtonState(enabled);
       showToast('Firebase finition: ' + enabled, 2500);
     });
@@ -3021,20 +3022,11 @@ document.getElementById('rbClientModal').addEventListener('click', closeClientMo
 let currentTractorRoute = localStorage.getItem('tractor_finition_route') || '';
 
 function openPassagesModal() {
-  if (driverMode) {
-    showToast("Action réservée au mode administrateur.");
-    return;
-  }
   updatePassagesModalUI();
   const modal = document.getElementById('modalPassagesAdmin');
   if (modal) modal.style.display = 'flex';
 }
-
-function closePassagesModal() {
-  const modal = document.getElementById('modalPassagesAdmin');
-  if (modal) modal.style.display = 'none';
-}
-
+ 
 function updatePassagesModalUI() {
   const completedPasses = JSON.parse(localStorage.getItem('rb_completed_passes') || '{}');
 
