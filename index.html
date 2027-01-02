@@ -3355,5 +3355,39 @@ keepScreenAwake();
     <button type="button" style="width:100%; padding:8px; background:#334155; border:none; border-radius:8px; color:white; font-weight:700; margin-top:14px;" onclick="closeTractorRouteModal()">Fermer</button>
   </div>
 </div>
+<script>
+(function () {
+  function forceClosePassagesModal() {
+    const modal = document.getElementById('modalPassagesAdmin');
+    if (modal) {
+      modal.style.display = 'none';
+      modal.classList.remove('open');
+    }
+  }
+
+  window.closePassagesModal = forceClosePassagesModal;
+
+  ['executePassageReset', 'executeFinitionSend', 'executeBordageOnly', 'executeEndStormReset'].forEach((fnName) => {
+    const orig = window[fnName];
+    if (typeof orig === 'function') {
+      window[fnName] = async function (...args) {
+        try {
+          return await orig.apply(this, args);
+        } finally {
+          setTimeout(forceClosePassagesModal, 60);
+        }
+      };
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    const modal = document.getElementById('modalPassagesAdmin');
+    if (!modal || modal.style.display === 'none') return;
+    if (e.target === modal || e.target.closest('#modalPassagesAdmin button')) {
+      setTimeout(forceClosePassagesModal, 120);
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
