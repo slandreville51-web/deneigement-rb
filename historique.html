@@ -6,7 +6,7 @@
 <title>Historique saison — R.B. Déneigement</title>
 <style>
   body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
   .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
   h1 { margin: 0; font-size: 22px; }
   .sub { color: #94a3b8; font-size: 13px; margin-top: 2px; }
@@ -14,10 +14,41 @@
   .filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
   select { background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 8px 10px; font-size: 14px; }
   .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .day-sep {
+    margin-top: 8px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: #1e293b;
+    border-left: 4px solid #38bdf8;
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+  }
   .row { background: #ffffff; color: #0f172a; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .row.event-start { background: #052e16; color: #dcfce7; border: 1px solid #16a34a; border-left: 6px solid #22c55e; }
+  .row.event-start .meta { color: #86efac; }
+  .row.event-bordage { background: #172554; color: #dbeafe; border: 1px solid #3b82f6; border-left: 6px solid #60a5fa; }
+  .row.event-bordage .meta { color: #93c5fd; }
+  .row.event-end { background: #450a0a; color: #fee2e2; border: 1px solid #dc2626; border-left: 6px solid #ef4444; }
+  .row.event-end .meta { color: #fca5a5; }
   .title { font-weight: 800; font-size: 15px; }
   .meta { color: #475569; font-size: 13px; margin-top: 2px; }
+  .elapsed {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #0f172a;
+    font-size: 11px;
+    font-weight: 800;
+    vertical-align: middle;
+  }
   .badge { background: #2563eb; color: #fff; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+  .badge-start { background: #16a34a; cursor: default; }
+  .badge-bordage { background: #2563eb; cursor: default; }
+  .badge-end { background: #dc2626; cursor: default; }
   .search-row {
     display: flex;
     gap: 8px;
@@ -32,36 +63,41 @@
     min-height: 38px;
     box-sizing: border-box;
   }
-  .date-input {
-    flex: 0 0 auto;
-    min-height: 38px;
-    box-sizing: border-box;
-  }
-  .filters select {
-    flex: 1 1 180px;
-    min-width: 0;
-    min-height: 38px;
-    box-sizing: border-box;
-  }
-  #btnResetFilters {
-    flex: 0 0 auto;
-    min-height: 38px;
-    white-space: nowrap;
-  }
+  .date-input { flex: 0 0 auto; min-height: 38px; box-sizing: border-box; }
+  .filters select { flex: 1 1 180px; min-width: 0; min-height: 38px; box-sizing: border-box; }
+  #btnResetFilters { flex: 0 0 auto; min-height: 38px; white-space: nowrap; }
   @media (max-width: 560px) {
-    .search-row .btn {
-      flex: 1 1 calc(50% - 4px);
-      text-align: center;
-    }
-    .date-input,
-    #btnResetFilters {
-      flex: 1 1 100%;
-      text-align: center;
-    }
+    .search-row .btn { flex: 1 1 calc(50% - 4px); text-align: center; }
+    .date-input, #btnResetFilters { flex: 1 1 100%; text-align: center; }
   }
   .search-input, .date-input { background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 8px 10px; font-size: 14px; }
-  .suggestions-box { position: absolute; top: 42px; left: 0; right: 0; background: #0f172a; border: 1px solid #475569; border-radius: 8px; max-height: 220px; overflow-y: auto; z-index: 30; display: none; }
-  .suggestions-box button { width: 100%; text-align: left; background: none; border: 0; color: #f8fafc; padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #1e293b; }
+  .suggestions-box {
+    position: absolute;
+    top: 42px;
+    left: 0;
+    right: 0;
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+    border-radius: 8px;
+    max-height: 260px;
+    overflow-y: auto;
+    z-index: 30;
+    display: none;
+  }
+  .suggestions-box button {
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: 0;
+    color: #f8fafc;
+    padding: 9px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .suggestions-box button:hover { background: #1e293b; }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .export-alert { font-size: 13px; color: #fca5a5; margin: -4px 0 10px; min-height: 18px; }
 </style>
@@ -76,7 +112,7 @@
     <a class="btn" href="./index.html">← Carte</a>
   </div>
   <div class="search-row">
-    <input id="addrSearch" class="search-input" type="text" placeholder="Adresse (ex. 30 ou 30 t)..." autocomplete="off">
+    <input id="addrSearch" class="search-input" type="text" placeholder="Chercher une adresse (ex. 34 ou amable)..." autocomplete="off">
     <input id="dateFilter" class="date-input" type="date" aria-label="Filtrer par date">
     <button id="btnExportAddr" class="btn" type="button">CSV adresse</button>
     <button id="btnExportAll" class="btn" type="button">CSV tout</button>
@@ -92,6 +128,9 @@
       <option value="Bac">Bac</option>
       <option value="Impayé">Pas payé</option>
       <option value="Urgence">Urgence</option>
+      <option value="Début">Début des opérations</option>
+      <option value="Bordage">Bordage fait</option>
+      <option value="Fin de tempête">Fin de tempête</option>
     </select>
     <button id="btnResetFilters" class="btn" type="button">Réinitialiser</button>
   </div>
@@ -122,319 +161,414 @@ const FIREBASE_CONFIG = {
 };
 
 const params = new URLSearchParams(location.search);
-const clientId = params.get('id') || '';
-const adresse = params.get('adresse') || `Client #${clientId}`;
-const route = params.get('route') || '';
+let clientId = params.get('id') || '';
+let adresse = params.get('adresse') || (clientId ? `Client #${clientId}` : 'Historique général');
+let route = params.get('route') || '';
 
-document.getElementById('clientTitle').textContent = adresse;
-document.getElementById('clientSub').textContent = `${route ? route + ' · ' : ''}ID #${clientId}`;
-
+let clientsDirectory = [];
 let allEntries = [];
+let stormEvents = [];
+let historyRef = null;
+
+function setHeader() {
+  document.getElementById('clientTitle').textContent = adresse;
+  document.getElementById('clientSub').textContent = `${route ? route + ' · ' : ''}${clientId ? 'ID #' + clientId : 'Sélectionnez une adresse'}`;
+}
+
+function norm(v) {
+  return String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+
+function formatDuration(ms) {
+  if (!Number.isFinite(ms) || ms < 0) return '';
+  const totalMin = Math.floor(ms / 60000);
+  if (totalMin < 1) return '< 1 min';
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return h > 0 ? `+ ${h} h ${String(m).padStart(2, '0')}` : `+ ${m} min`;
+}
+
+function formatDayLabel(ts) {
+  return new Date(ts).toLocaleDateString('fr-CA', {
+    weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'
+  });
+}
+
+function loadLocalStormEvents() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('rb_storm_events') || '[]');
+    if (Array.isArray(raw)) {
+      stormEvents = raw.filter(Boolean);
+    }
+  } catch (e) {}
+}
+
+function loadLocalClientHistory(id) {
+  if (!id) return [];
+  try {
+    const local = JSON.parse(localStorage.getItem('ndp_deneigement_storm_history_v1') || '{}');
+    const arr = local[String(id)];
+    return Array.isArray(arr) ? arr.slice() : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function buildTimeline() {
+  const clientItems = allEntries.map(e => ({
+    ...e,
+    kind: 'client',
+    ts: Number(e.ts || 0)
+  }));
+
+  const eventItems = stormEvents.map(ev => {
+    const type = ev.type || 'start';
+    const isStart = type === 'start';
+    const isEnd = type === 'end';
+    return {
+      ...ev,
+      kind: 'event',
+      ts: Number(ev.ts || 0),
+      title: ev.label || (isStart ? 'Début des opérations' : isEnd ? 'Fin de tempête' : 'Bordage fait'),
+      badge: isStart ? 'Début' : isEnd ? 'Fin de tempête' : 'Bordage',
+      by: ev.by || 'Admin',
+      mode: 'Événement'
+    };
+  });
+
+  const combined = [...clientItems, ...eventItems].sort((a, b) => a.ts - b.ts);
+
+  // Calcule l'écart entre le dernier "Début des opérations" et chaque passage client
+  let lastStartTs = null;
+  const enriched = combined.map(item => {
+    if (item.kind === 'event' && item.type === 'start') {
+      lastStartTs = item.ts;
+      return { ...item, elapsedLabel: '' };
+    }
+    if (item.kind === 'client' && lastStartTs != null && item.ts >= lastStartTs) {
+      return { ...item, elapsedLabel: formatDuration(item.ts - lastStartTs) };
+    }
+    return { ...item, elapsedLabel: '' };
+  });
+
+  return enriched.reverse();
+}
 
 function renderList() {
   const sf = document.getElementById('stormFilter').value;
   const tf = document.getElementById('typeFilter').value;
-  const filtered = allEntries.filter(e => {
-    if (sf !== 'ALL' && (e.stormLabel || e.stormId || 'Saison') !== sf) return false;
-    if (tf !== 'ALL' && !String(e.badge || e.title || '').toLowerCase().includes(tf.toLowerCase())) return false;
+  const df = document.getElementById('dateFilter').value;
+  const q = norm(document.getElementById('addrSearch').value);
+
+  const timeline = buildTimeline().filter(item => {
+    const storm = item.stormLabel || item.stormId || 'Bordée';
+    if (sf !== 'ALL' && storm !== sf) return false;
+    if (tf !== 'ALL' && !norm(`${item.badge || ''} ${item.title || ''}`).includes(norm(tf))) return false;
+    const isoDate = new Date(item.ts || Date.now()).toLocaleDateString('en-CA');
+    if (df && isoDate !== df) return false;
+    if (item.kind === 'client' && q) {
+      const hay = norm(`${adresse} ${route} ${item.title || ''} ${item.by || ''} ${item.badge || ''}`);
+      const tokens = q.split(/\s+/).filter(Boolean);
+      const matchesClient = tokens.every(t => hay.includes(t));
+      // Si l'utilisateur tape un numéro d'une autre adresse (ex. 34), on ne masque pas les événements globaux
+      if (!matchesClient && !/^\d+$/.test(q)) return false;
+    }
     return true;
   });
 
   const ul = document.getElementById('historyList');
-  if (!filtered.length) {
+  if (!timeline.length) {
     ul.innerHTML = '<li class="row"><div class="meta">Aucune entrée enregistrée pour ce filtre.</div></li>';
     return;
   }
-  ul.innerHTML = filtered.map(e => {
-    const ts = e.ts || Date.now();
+
+  let currentDay = '';
+  const parts = [];
+  const visibleItems = [];
+
+  timeline.forEach(item => {
+    const ts = item.ts || Date.now();
     const dObj = new Date(ts);
     const isoDate = dObj.toLocaleDateString('en-CA');
+    const dayLabel = formatDayLabel(ts);
+    if (dayLabel !== currentDay) {
+      currentDay = dayLabel;
+      parts.push(`<li class="day-sep">${dayLabel}</li>`);
+    }
+
     const dt = dObj.toLocaleString('fr-CA', {
       year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
     });
-    const storm = e.stormLabel || e.stormId || 'Bordée';
-    const by = e.by || 'Chauffeur';
-    const mode = e.mode || 'GPS/Manuel';
-    const badge = e.badge || 'Info';
-    const title = e.title || 'Action';
-    const searchBlob = `${adresse} ${route} ${clientId} ${isoDate} ${dt} ${title} ${storm} ${by} ${mode} ${badge}`
-      .replace(/"/g, '&quot;');
+    const storm = item.stormLabel || item.stormId || 'Bordée';
+    const by = item.by || 'Chauffeur';
+    const mode = item.mode || 'GPS/Manuel';
+    const badge = item.badge || 'Info';
+    const title = item.title || 'Action';
+    const searchBlob = `${adresse} ${route} ${clientId} ${isoDate} ${dt} ${title} ${storm} ${by} ${mode} ${badge}`.replace(/"/g, '&quot;');
 
-    return `<li class="row" data-date="${isoDate}" data-search="${searchBlob}">
-      <div>
-        <div class="title">${dt} · ${title}</div>
-        <div class="meta">${storm} · Par ${by} (${mode})</div>
-      </div>
-      <span class="badge">${badge}</span>
-    </li>`;
-  }).join('');
-
-  ul.querySelectorAll('li.row').forEach((li, i) => {
-    li._entry = filtered[i];
+    if (item.kind === 'event') {
+      const cls = item.type === 'end' ? 'event-end' : (item.type === 'bordage' ? 'event-bordage' : 'event-start');
+      const badgeCls = item.type === 'end' ? 'badge-end' : (item.type === 'bordage' ? 'badge-bordage' : 'badge-start');
+      parts.push(`
+        <li class="row ${cls}" data-date="${isoDate}" data-search="${searchBlob}">
+          <div>
+            <div class="title">${dt} · ${title}</div>
+            <div class="meta">${storm} · Par ${by}</div>
+          </div>
+          <span class="badge ${badgeCls}">${badge}</span>
+        </li>
+      `);
+      visibleItems.push(null);
+    } else {
+      const elapsedHtml = item.elapsedLabel ? `<span class="elapsed">${item.elapsedLabel}</span>` : '';
+      parts.push(`
+        <li class="row" data-date="${isoDate}" data-search="${searchBlob}">
+          <div>
+            <div class="title">${dt} · ${title} ${elapsedHtml}</div>
+            <div class="meta">${storm} · Par ${by} (${mode})</div>
+          </div>
+          <span class="badge">${badge}</span>
+        </li>
+      `);
+      visibleItems.push(item);
+    }
   });
+
+  ul.innerHTML = parts.join('');
+  const rows = Array.from(ul.querySelectorAll('li.row'));
+  rows.forEach((li, idx) => {
+    li._entry = visibleItems[idx] || null;
+  });
+  syncExportState();
 }
 
 function populateStorms() {
   const sel = document.getElementById('stormFilter');
   const prev = sel.value;
-  const storms = [...new Set(allEntries.map(e => e.stormLabel || e.stormId || 'Bordée'))];
+  const storms = [...new Set([
+    ...allEntries.map(e => e.stormLabel || e.stormId || 'Bordée'),
+    ...stormEvents.map(e => e.stormLabel || e.stormId || 'Bordée')
+  ])];
   sel.innerHTML = '<option value="ALL">Toutes les tempêtes</option>' +
     storms.map(s => `<option value="${s.replace(/"/g, '&quot;')}">${s}</option>`).join('');
   sel.value = storms.includes(prev) ? prev : 'ALL';
 }
 
-function loadLocalFallback() {
-  try {
-    const local = JSON.parse(localStorage.getItem('ndp_deneigement_storm_history_v1') || '{}');
-    const arr = local[String(clientId)];
-    if (Array.isArray(arr)) {
-      allEntries = arr.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-      populateStorms();
-      renderList();
+function subscribeClientHistory(id) {
+  if (historyRef) {
+    historyRef.off();
+    historyRef = null;
+  }
+  allEntries = loadLocalClientHistory(id).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  populateStorms();
+  renderList();
+
+  if (!id || !firebase.apps.length) return;
+  historyRef = firebase.database().ref(`ndp_2026_27/history/${id}`);
+  historyRef.on('value', snap => {
+    const val = snap.val();
+    if (!val) {
+      allEntries = [];
+    } else {
+      const arr = Array.isArray(val) ? val : Object.values(val);
+      allEntries = arr.filter(Boolean).sort((a, b) => (b.ts || 0) - (a.ts || 0));
     }
+    populateStorms();
+    renderList();
+  });
+}
+
+function switchToClient(c) {
+  clientId = String(c.id);
+  adresse = c.adresse || `Client #${clientId}`;
+  route = c.route || '';
+  setHeader();
+  const nextUrl = `${location.pathname}?id=${encodeURIComponent(clientId)}&adresse=${encodeURIComponent(adresse)}&route=${encodeURIComponent(route)}`;
+  history.replaceState(null, '', nextUrl);
+  subscribeClientHistory(clientId);
+}
+
+async function loadClientsDirectory() {
+  try {
+    const res = await fetch('./points.json?v=' + Date.now(), { cache: 'no-store' });
+    if (res.ok) {
+      const parsed = await res.json();
+      const list = Array.isArray(parsed) ? parsed
+        : Array.isArray(parsed?.__clients) ? parsed.__clients
+        : Array.isArray(parsed?.clients) ? parsed.clients : [];
+      if (list.length) {
+        clientsDirectory = list;
+        return;
+      }
+    }
+  } catch (e) {}
+  try {
+    const saved = JSON.parse(localStorage.getItem('ndp_deneigement_2026_27_coords_v11') || 'null');
+    if (saved && Array.isArray(saved.__clients)) clientsDirectory = saved.__clients;
   } catch (e) {}
 }
 
-document.getElementById('stormFilter').onchange = renderList;
-document.getElementById('typeFilter').onchange = renderList;
+const addrInput = document.getElementById('addrSearch');
+const dateInput = document.getElementById('dateFilter');
+const stormSelect = document.getElementById('stormFilter');
+const typeSelect = document.getElementById('typeFilter');
+const listEl = document.getElementById('historyList');
+const boxEl = document.getElementById('addrSuggestions');
+const btnExportAddr = document.getElementById('btnExportAddr');
+const btnExportAll = document.getElementById('btnExportAll');
+const btnResetFilters = document.getElementById('btnResetFilters');
+const alertEl = document.getElementById('exportAlert');
+let alertTimer = null;
 
-loadLocalFallback();
+function showExportAlert(msg) {
+  if (!alertEl) return;
+  alertEl.textContent = msg;
+  clearTimeout(alertTimer);
+  alertTimer = setTimeout(() => { alertEl.textContent = ''; }, 3000);
+}
+
+function getRows() {
+  return Array.from(listEl.querySelectorAll('li.row'));
+}
+
+function syncExportState() {
+  const rows = getRows();
+  if (btnExportAll) btnExportAll.disabled = rows.length === 0;
+  if (btnExportAddr) btnExportAddr.disabled = rows.length === 0;
+}
+
+function renderAddressSuggestions() {
+  const q = norm(addrInput.value);
+  if (!q || !clientsDirectory.length) {
+    boxEl.style.display = 'none';
+    return;
+  }
+  const tokens = q.split(/\s+/).filter(Boolean);
+  const matches = clientsDirectory.filter(c => {
+    const hay = norm(`${c.adresse || ''} ${c.route || ''} ${c.id || ''}`);
+    return tokens.every(t => hay.includes(t));
+  }).slice(0, 10);
+
+  if (!matches.length) {
+    boxEl.innerHTML = `<div style="padding:10px 12px;color:#94a3b8;font-size:13px;">Aucune adresse trouvée pour "${addrInput.value}"</div>`;
+    boxEl.style.display = 'block';
+    return;
+  }
+
+  boxEl.innerHTML = matches.map((c, idx) => `
+    <button type="button" data-idx="${idx}">
+      <span><strong>${String(c.adresse || '').replace(/</g, '&lt;')}</strong></span>
+      <span style="color:#94a3b8;font-size:12px;">${String(c.route || '').replace(/</g, '&lt;')}</span>
+    </button>
+  `).join('');
+  boxEl.style.display = 'block';
+
+  boxEl.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const c = matches[Number(btn.dataset.idx)];
+      if (!c) return;
+      addrInput.value = '';
+      boxEl.style.display = 'none';
+      switchToClient(c);
+    });
+  });
+}
+
+function exportCsv(rows, filename) {
+  const lines = [['Ligne']];
+  rows.forEach(row => {
+    const clean = (row.textContent || '').replace(/\s+/g, ' ').trim().replace(/"/g, '""');
+    lines.push([`"${clean}"`]);
+  });
+  const blob = new Blob(['\uFEFF' + lines.map(l => l.join(';')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+  showExportAlert(`${rows.length} ${rows.length > 1 ? 'lignes exportées' : 'ligne exportée'} (${filename}).`);
+}
+
+addrInput.addEventListener('input', () => {
+  renderAddressSuggestions();
+  renderList();
+});
+dateInput.addEventListener('change', renderList);
+stormSelect.addEventListener('change', renderList);
+typeSelect.addEventListener('change', renderList);
+
+btnExportAddr.addEventListener('click', () => {
+  const rows = getRows();
+  if (!rows.length) { showExportAlert('Aucune entrée filtrée à exporter.'); return; }
+  exportCsv(rows, `historique-${clientId || 'global'}.csv`);
+});
+btnExportAll.addEventListener('click', () => {
+  const rows = getRows();
+  if (!rows.length) { showExportAlert('Aucune entrée à exporter.'); return; }
+  exportCsv(rows, 'historique-complet.csv');
+});
+btnResetFilters.addEventListener('click', () => {
+  addrInput.value = '';
+  dateInput.value = '';
+  stormSelect.value = 'ALL';
+  typeSelect.value = 'ALL';
+  boxEl.style.display = 'none';
+  renderList();
+  showExportAlert('Filtres réinitialisés.');
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-row')) boxEl.style.display = 'none';
+});
+
+const infoModal = document.getElementById('infoModal');
+const infoModalTitle = document.getElementById('infoModalTitle');
+const infoModalBody = document.getElementById('infoModalBody');
+const infoModalClose = document.getElementById('infoModalClose');
+
+function closeInfoModal() { infoModal.style.display = 'none'; }
+infoModalClose.addEventListener('click', closeInfoModal);
+infoModal.addEventListener('click', e => { if (e.target === infoModal) closeInfoModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInfoModal(); });
+
+listEl.addEventListener('click', e => {
+  const badge = e.target.closest('.badge');
+  if (!badge) return;
+  const row = badge.closest('li.row');
+  if (!row || !row._entry) return;
+  const entry = row._entry;
+  const tsLabel = entry.ts ? new Date(entry.ts).toLocaleString('fr-CA', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+  infoModalTitle.textContent = entry.title || 'Détail de l\'entrée';
+  infoModalBody.textContent = [
+    `Badge : ${badge.textContent.trim()}`,
+    `Titre : ${entry.title || '—'}`,
+    `Date / heure : ${tsLabel}`,
+    entry.elapsedLabel ? `Écart depuis début : ${entry.elapsedLabel}` : null,
+    `Tempête : ${entry.stormLabel || entry.stormId || 'Bordée'}`,
+    `Chauffeur : ${entry.by || '—'}`,
+    `Mode : ${entry.mode || '—'}`
+  ].filter(Boolean).join('\n');
+  infoModal.style.display = 'flex';
+});
+
+setHeader();
+loadLocalStormEvents();
+loadClientsDirectory();
+
 try {
   if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-  firebase.database().ref(`ndp_2026_27/history/${clientId}`).on('value', snap => {
+  const db = firebase.database();
+  db.ref('ndp_2026_27/stormEvents').on('value', snap => {
     const val = snap.val();
     if (!val) return;
-    const arr = Array.isArray(val) ? val : Object.values(val);
-    allEntries = arr.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    stormEvents = Object.values(val).filter(Boolean);
     populateStorms();
     renderList();
   });
 } catch (e) {}
-</script>
-<script>
-(function () {
-  const addrInput = document.getElementById("addrSearch");
-  const dateInput = document.getElementById("dateFilter");
-  const stormSelect = document.getElementById("stormFilter");
-  const typeSelect = document.getElementById("typeFilter");
-  const listEl = document.getElementById("historyList");
-  const boxEl = document.getElementById("addrSuggestions");
-  const btnExportAddr = document.getElementById("btnExportAddr");
-  const btnExportAll = document.getElementById("btnExportAll");
-  const btnResetFilters = document.getElementById("btnResetFilters");
-  if (!listEl || !addrInput || !dateInput) return;
 
-  function norm(v) {
-    return String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-  }
-
-  function rowText(row) {
-    return [row.dataset.search || "", row.textContent || ""].join(" ");
-  }
-
-  function getRows() {
-    return Array.from(listEl.querySelectorAll("li.row, .row")).filter((row) => {
-      return Boolean(row.dataset.date || row.querySelector(".badge"));
-    });
-  }
-
-  function getFilteredRows() {
-    const q = norm(addrInput.value);
-    const d = dateInput.value;
-    return getRows().filter((row) => {
-      const txt = norm(rowText(row));
-      const rowDate = row.dataset.date || "";
-      const matchAddr = !q || q.split(/\s+/).every((part) => txt.includes(part));
-      const matchDate = !d || rowDate === d || txt.includes(d);
-      return matchAddr && matchDate;
-    });
-  }
-
-  function applyExtraFilters() {
-    const rows = getRows();
-    const visible = new Set(getFilteredRows());
-    rows.forEach((row) => {
-      row.style.display = visible.has(row) ? "" : "none";
-    });
-    renderSuggestions();
-  }
-
-  function renderSuggestions() {
-    if (!boxEl) return;
-    const q = norm(addrInput.value);
-    if (!q) {
-      boxEl.style.display = "none";
-      return;
-    }
-    const seen = new Set();
-    const matches = [];
-    getRows().forEach((row) => {
-      const title = (row.querySelector(".title")?.textContent || rowText(row)).trim();
-      const key = norm(title);
-      if (key && key.includes(q) && !seen.has(key)) {
-        seen.add(key);
-        matches.push(title);
-      }
-    });
-    if (!matches.length) {
-      boxEl.style.display = "none";
-      return;
-    }
-    boxEl.innerHTML = matches.slice(0, 8).map((m) => `<button type="button">${m.replace(/</g, "&lt;")}</button>`).join("");
-    boxEl.style.display = "block";
-    boxEl.querySelectorAll("button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        addrInput.value = btn.textContent;
-        boxEl.style.display = "none";
-        applyExtraFilters();
-      });
-    });
-  }
-
-  const alertEl = document.getElementById("exportAlert");
-  let alertTimer = null;
-
-  function showExportAlert(msg) {
-    if (!alertEl) return;
-    alertEl.textContent = msg;
-    clearTimeout(alertTimer);
-    alertTimer = setTimeout(() => { alertEl.textContent = ""; }, 3000);
-  }
-
-  function exportCsv(rows, filename) {
-    const lines = [["Ligne"]];
-    rows.forEach((row) => {
-      const clean = rowText(row).replace(/\s+/g, " ").trim().replace(/"/g, '""');
-      lines.push([`"${clean}"`]);
-    });
-    const blob = new Blob(["\uFEFF" + lines.map((l) => l.join(";")).join("\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(url);
-
-    const count = rows.length;
-    showExportAlert(`${count} ${count > 1 ? "lignes exportées" : "ligne exportée"} (${filename}).`);
-  }
-
-  addrInput.addEventListener("input", applyExtraFilters);
-  dateInput.addEventListener("change", applyExtraFilters);
-  stormSelect?.addEventListener("change", () => setTimeout(applyExtraFilters, 50));
-  typeSelect?.addEventListener("change", () => setTimeout(applyExtraFilters, 50));
-
-  const observer = new MutationObserver(() => setTimeout(applyExtraFilters, 30));
-  observer.observe(listEl, { childList: true, subtree: true });
-
-  function syncExportState() {
-    const allRows = getRows();
-    const filteredRows = getFilteredRows();
-    if (btnExportAll) btnExportAll.disabled = allRows.length === 0;
-    if (btnExportAddr) btnExportAddr.disabled = filteredRows.length === 0;
-  }
-
-  const origApplyExtraFilters = applyExtraFilters;
-  applyExtraFilters = function () {
-    origApplyExtraFilters();
-    syncExportState();
-  };
-
-  btnExportAddr?.addEventListener("click", () => {
-    const rows = getFilteredRows();
-    if (!rows.length) {
-      showExportAlert("Aucune entrée filtrée à exporter.");
-      return;
-    }
-    exportCsv(rows, "historique-filtre.csv");
-  });
-
-  btnExportAll?.addEventListener("click", () => {
-    const rows = getRows();
-    if (!rows.length) {
-      showExportAlert("Aucune entrée à exporter.");
-      return;
-    }
-    exportCsv(rows, "historique-complet.csv");
-  });
-
-  const infoModal = document.getElementById("infoModal");
-  const infoModalTitle = document.getElementById("infoModalTitle");
-  const infoModalBody = document.getElementById("infoModalBody");
-  const infoModalClose = document.getElementById("infoModalClose");
-
-  function closeInfoModal() {
-    if (infoModal) infoModal.style.display = "none";
-  }
-
-  infoModalClose?.addEventListener("click", closeInfoModal);
-  infoModal?.addEventListener("click", (e) => {
-    if (e.target === infoModal) closeInfoModal();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeInfoModal();
-  });
-
-  listEl.addEventListener("click", (e) => {
-    const badge = e.target.closest(".badge");
-    if (!badge) return;
-
-    const row = badge.closest("li, .row");
-    if (!row) return;
-
-    const entry = row._entry || null;
-    const titleEl = row.querySelector(".title");
-    const metaEl = row.querySelector(".meta");
-
-    const tsLabel = entry?.ts
-      ? new Date(entry.ts).toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" })
-      : null;
-
-    const gpsLabel =
-      entry?.lat != null && entry?.lng != null
-        ? `${entry.lat}, ${entry.lng}`
-        : entry?.coords || null;
-
-    const lines = [
-      `Badge : ${badge.textContent.trim()}`,
-      `Titre : ${entry?.title || titleEl?.textContent.trim() || "—"}`,
-      tsLabel ? `Date / heure : ${tsLabel}` : null,
-      entry?.stormLabel || entry?.stormId ? `Tempête : ${entry.stormLabel || entry.stormId}` : null,
-      entry?.by ? `Chauffeur : ${entry.by}` : null,
-      entry?.mode ? `Mode : ${entry.mode}` : null,
-      entry?.note || entry?.comment ? `Note : ${entry.note || entry.comment}` : null,
-      gpsLabel ? `GPS : ${gpsLabel}` : null,
-      !entry && metaEl ? `Détails : ${metaEl.textContent.trim()}` : null,
-      row.dataset.date ? `Date ISO : ${row.dataset.date}` : null
-    ].filter(Boolean);
-
-    if (infoModalTitle) {
-      infoModalTitle.textContent = entry?.title || titleEl?.textContent.trim() || "Détail de l'entrée";
-    }
-    if (infoModalBody) infoModalBody.textContent = lines.join("\n");
-    if (infoModal) infoModal.style.display = "flex";
-  });
-
-  syncExportState();
-
-  btnResetFilters?.addEventListener("click", () => {
-    addrInput.value = "";
-    dateInput.value = "";
-    if (stormSelect) stormSelect.value = "ALL";
-    if (typeSelect) typeSelect.value = "ALL";
-    if (boxEl) boxEl.style.display = "none";
-
-    if (typeof renderList === "function") {
-      renderList();
-    }
-    applyExtraFilters();
-    showExportAlert("Filtres réinitialisés.");
-  });
-
-  document.addEventListener("click", (e) => {
-    if (boxEl && !e.target.closest(".search-row")) boxEl.style.display = "none";
-  });
-})();
+subscribeClientHistory(clientId);
 </script>
 </body>
 </html>

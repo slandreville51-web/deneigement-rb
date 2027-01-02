@@ -2366,7 +2366,15 @@ function initFirebaseSync() {
         syncPassStateLocal();
       }
     });
-
+// Synchro en temps réel des passages envoyés (1 à 6 + Finition)
+    dbRef.child('completedPasses').on('value', (snap) => {
+      const val = snap.val();
+      const obj = (val && typeof val === 'object') ? val : {};
+      localStorage.setItem('rb_completed_passes', JSON.stringify(obj));
+      if (typeof updatePassagesModalUI === 'function') {
+        updatePassagesModalUI();
+      }
+    });
  dbRef.child('finishingEnabled').on('value', (snap) => {
       const val = snap.val();
       const enabled = val === true || val === 'true' || val === 1;
@@ -3084,6 +3092,23 @@ function updatePassagesModalUI() {
   }
 }
 
+function logStormEvent(type, label) {
+  const evt = {
+    type, // 'start' | 'bordage' | 'end'
+    label,
+    stormId: ACTIVE_STORM_ID,
+    stormLabel: ACTIVE_STORM_LABEL,
+    by: currentDriver || 'Admin',
+    ts: Date.now()
+  };
+  if (dbRef) {
+    dbRef.child('stormEvents').push(evt);
+  }
+  const local = JSON.parse(localStorage.getItem('rb_storm_events') || '[]');
+  local.push(evt);
+  localStorage.setItem('rb_storm_events', JSON.stringify(local.slice(-200)));
+}
+
 function executePassageReset(passNum) {
   if (!confirm(`Confirmer le ${passNum}e passage ? Les points FAIT repasseront à bleu et seront archivés.`)) return;
 
@@ -3091,12 +3116,14 @@ function executePassageReset(passNum) {
     if (doneIds.has(c.id)) {
       appendStormEntry(c.id, {
         title: `Passage ${passNum}`,
-        mode: 'Automatique',
+        mode: 'Réinit. Admin',
         badge: `Passage ${passNum}`,
         badgeClass: 'rb-badge-fait'
       });
     }
   });
+
+  logStormEvent('start', `Début des opérations — Passage ${passNum}`);
 
   doneIds.clear();
   dwellTracker.clear();
@@ -3106,10 +3133,11 @@ function executePassageReset(passNum) {
   const completedPasses = JSON.parse(localStorage.getItem('rb_completed_passes') || '{}');
   completedPasses[passNum] = true;
   localStorage.setItem('rb_completed_passes', JSON.stringify(completedPasses));
+  if (dbRef) dbRef.child('completedPasses').set(completedPasses);
 
   updatePassagesModalUI();
   render();
-  showToast(`Passage ${passNum} archivé et verrouillé ✓`);
+  showToast(`Passage ${passNum} envoyé, archivé et verrouillé sur tous les appareils ✓`);
 }
 
 function executeFinitionSend() {
@@ -3119,7 +3147,7 @@ function executeFinitionSend() {
     if (doneIds.has(c.id)) {
       appendStormEntry(c.id, {
         title: 'Passage Finition',
-        mode: 'Automatique',
+        mode: 'Réinit. Admin',
         badge: 'Finition',
         badgeClass: 'rb-badge-finition',
         isFinish: true
@@ -3127,38 +3155,58 @@ function executeFinitionSend() {
     }
   });
 
+  logStormEvent('start', 'Début des opérations — Finition');
+
   doneIds.clear();
   dwellTracker.clear();
   saveDoneIds();
   if (dbRef) {
     dbRef.child('doneIds').remove();
     dbRef.child('finishingEnabled').set(true);
-setFinishingButtonState(true);
+    dbRef.child('completedPasses').set({ finition: true });
   }
+  setFinishingButtonState(true);
 
-  localStorage.removeItem('rb_completed_passes');
+  localStorage.setItem('rb_completed_passes', JSON.stringify({ finition: true }));
   updatePassagesModalUI();
   render();
   showToast("Finition activée et passages remis à zéro ✓");
 }
+
 function executeBordageOnly() {
-  showToast("Mode bordage seulement activé");
+  clients.forEach(c => {
+    if (doneIds.has(c.id)) {
+      appendStormEntry(c.id, {
+        title: 'Bordage fait',
+        mode: 'Réinit. Admin',
+        badge: 'Bordage',
+        badgeClass: 'rb-badge-info'
+      });
+    }
+  });
+
+  logStormEvent('bordage', 'Bordage fait');
+  showToast("Bordage enregistré dans l'historique ✓");
   closePassagesModal();
 }
 
 function executeEndStormReset() {
   if (!confirm("🚨 FIN DE TEMPÊTE : efface tous les FAIT et les pastilles STOP, retire Finition des tracteurs, débloque 1–6 et Finition. Les impayés ne sont PAS touchés.")) return;
 
+  logStormEvent('end', 'Fin de tempête');
+
   doneIds.clear();
   dwellTracker.clear();
   saveDoneIds();
-  if (dbRef) dbRef.child('doneIds').remove();
+  if (dbRef) {
+    dbRef.child('doneIds').remove();
+    dbRef.child('finishingEnabled').set(false);
+    dbRef.child('completedPasses').remove();
+  }
 
   closedObstacleIds.clear();
   saveClosedObstacleLocal();
-
-  if (dbRef) dbRef.child('finishingEnabled').set(false);
-setFinishingButtonState(false);
+  setFinishingButtonState(false);
   localStorage.removeItem('rb_completed_passes');
 
   updatePassagesModalUI();
