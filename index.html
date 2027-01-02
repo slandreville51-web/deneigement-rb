@@ -2872,13 +2872,24 @@ window.openClientModal = function openClientModal(id) {
   bindAlertModal('rbBtnUrgence', 'urgence', 'Alerte : Urgence', 'Urgence', 'rb-badge-urgence');
 
   const doneBtn = document.getElementById('rbBtnDoneGPS');
+ const doneBtn = document.getElementById('rbBtnDoneGPS');
   if (doneBtn) {
     doneBtn.onclick = (e) => {
       if (e) e.stopPropagation();
       closedObstacleIds.delete(String(c.id));
       saveClosedObstacleLocal();
       try { if (!doneIds.has(c.id)) toggleDoneTrip(c.id); } catch (err) { console.error('toggleDoneTrip:', err); }
-      try { appendStormEntry(c.id, { title: 'Finition (Secours GPS)', mode: 'Manuel', badge: 'Finition', badgeClass: 'rb-badge-finition' }); } catch (err) { console.error('appendStormEntry:', err); }
+      try {
+        const isFinitionActive = document.body.classList.contains('finishing-active');
+        const nextPass = isFinitionActive ? 'Finition' : `Passage ${(getClientPassState(c.id).count || 0) + 1}`;
+        appendStormEntry(c.id, {
+          title: `${nextPass} (Secours GPS)`,
+          mode: 'Manuel',
+          badge: nextPass,
+          badgeClass: isFinitionActive ? 'rb-badge-finition' : 'rb-badge-fait',
+          isFinish: isFinitionActive
+        });
+      } catch (err) { console.error('appendStormEntry:', err); }
       closeNow();
     };
   }
@@ -2953,25 +2964,26 @@ const repassBox = document.getElementById('rbRepassBox');
   if (optChar) optChar.onclick = (e) => { e.stopPropagation(); selectedObstacle = 'char'; syncObstaclePills(); };
   if (optBac) optBac.onclick = (e) => { e.stopPropagation(); selectedObstacle = 'poubelle'; syncObstaclePills(); };
 
-  const liberatedBtn = document.getElementById('rbBtnLiberated');
+const liberatedBtn = document.getElementById('rbBtnLiberated');
   if (liberatedBtn) {
     liberatedBtn.onclick = (e) => {
       if (e) e.stopPropagation();
       try { if (!doneIds.has(c.id)) toggleDoneTrip(c.id); } catch (err) { console.error(err); }
       try { if (alertsMap.has(String(c.id))) clearClientAlert(c.id); } catch (err) { console.error(err); }
       try {
+        const isFinitionActive = document.body.classList.contains('finishing-active');
+        const nextPass = isFinitionActive ? 'Finition' : `Passage ${(getClientPassState(c.id).count || 0) + 1}`;
         appendStormEntry(c.id, {
-          title: 'Finition complète — Obstacle libéré',
+          title: `${nextPass} — Obstacle libéré`,
           mode: 'Manuel',
-          badge: 'Finition',
-          badgeClass: 'rb-badge-finition',
-          isFinish: true
+          badge: nextPass,
+          badgeClass: isFinitionActive ? 'rb-badge-finition' : 'rb-badge-fait',
+          isFinish: isFinitionActive
         });
       } catch (err) { console.error(err); }
       closeNow();
     };
   }
-
 const closeFinalBtn2 = document.getElementById('rbBtnCloseFinal');
   if (closeFinalBtn2) {
     closeFinalBtn2.onclick = (e) => {
