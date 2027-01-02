@@ -3387,6 +3387,22 @@ keepScreenAwake();
       setTimeout(forceClosePassagesModal, 120);
     }
   }, true);
+
+  // Double sécurité : réécoute finishingEnabled dès que Firebase est prêt
+  function attachFinitionSync() {
+    if (typeof dbRef !== 'undefined' && dbRef) {
+      dbRef.child('finishingEnabled').on('value', (snap) => {
+        const val = snap.val();
+        const enabled = val === true || val === 'true' || val === 1;
+        if (typeof setFinishingButtonState === 'function') {
+          setFinishingButtonState(enabled);
+        }
+      });
+    } else {
+      setTimeout(attachFinitionSync, 400);
+    }
+  }
+  attachFinitionSync();
 })();
 </script>
 </body>
